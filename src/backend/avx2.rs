@@ -5,7 +5,7 @@ use std::mem;
 use std::mem::MaybeUninit;
 use std::ops::{Add, AddAssign, Mul};
 use std::ptr::copy_nonoverlapping;
-use crate::backend::common::{mm_shuffle, Backend, Regs, SimdAddOperator, Extent, AddOperator, SimdQueryShrOperator, ShrOperator, SimdQueryAddOperator, DemoteOperator, SimdQueryDemoteOperator};
+use crate::backend::common::{mm_shuffle, Backend, Regs, SimdAddOperator, Extent, AddOperator, SimdQueryShrOperator, ShrOperator, SimdQueryAddOperator, DemoteOperator, SimdQueryDemoteOperator, ScalarAddOperator, SimdQueryScalarAddOperator};
 use crate::traits::{SimdCols, SimdDot, SimdHSum, SimdLanes, SimdLoad, SimdMask, SimdMatMul, SimdMatVec, SimdMulAdd, SimdPartialDot, SimdReg, SimdRows, SimdStore, SimdTranspose, SimdVMat, SimdZero, SimdAdd, SimdSub, SimdMul, SimdPromote, SimdScalarMul, SimdSplat, SimdBitOr, SimdBitAnd, SimdReinterpret, SimdBitXor, SimdBitNot, BitsBitAnd, BitsBitOr, BitsBitXor, SimdShl, SimdShr, SimdDemote, SimdConvert, FoldRegs, SimdShiftWidth, NativeBackend, SimdDotKernel, SimdMatMulKernel, SimdAddVector, SimdQueryVector, SimdMapVMat, Mapper, SimdResolveBinaryOperator, ToSimdBinaryOperator, SimdResolvePatrialBinaryOperator, SimdBinaryOperator, SimdCombinationQueryVector, SimdLoadSeq, SimdStoreSeq, SimdLoadAligned, SimdStoreAligned, SimdRegBuf, SimdLinearCombination, SimdLinearCombinationKernel, SimdAddAssignVector, SimdQueryAssignVector};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
@@ -1872,5 +1872,18 @@ impl<P,SL,SR> SimdResolvePatrialBinaryOperator<P,DemoteOperator<P,i8>,SL,SR,i8> 
     #[inline(always)]
     fn resolve_operator(&self,parent_operator:<P as ToSimdBinaryOperator<Self>>::NativeOperator, _: &DemoteOperator<P,i8>) -> Self::NativeOperator {
         parent_operator.compose(|p| SimdQueryDemoteOperator::new(self, p))
+    }
+}
+impl<P,SL,SR> SimdResolvePatrialBinaryOperator<P,ScalarAddOperator<P,i32>,SL,SR,i32> for Avx2
+    where Self: Backend + NativeBackend +
+                SimdReg<i32> +
+                SimdSplat<i32> +
+                SimdAdd<i32,i32,i32> + Clone,
+          P: ToSimdBinaryOperator<Self>,
+          <P as ToSimdBinaryOperator<Self>>::NativeOperator: SimdBinaryOperator<Self,SL,SR,Output=Regs<<Self as SimdReg<i32>>::Reg,4>,ScalarOutput=i32> {
+    type NativeOperator = SimdQueryScalarAddOperator<Self,<P as ToSimdBinaryOperator<Self>>::NativeOperator,Regs<<Self as SimdReg<i32>>::Reg,4>,i32,i32,i32>;
+    #[inline(always)]
+    fn resolve_operator(&self,parent_operator:<P as ToSimdBinaryOperator<Self>>::NativeOperator, operator: &ScalarAddOperator<P,i32>) -> Self::NativeOperator {
+        parent_operator.compose(|p| SimdQueryScalarAddOperator::new(self, p, operator.value))
     }
 }
