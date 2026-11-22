@@ -807,6 +807,31 @@ impl SimdAdd<i16,i8,i16> for Avx2
         }
     }
 }
+impl SimdAdd<i32,i16,i32> for Avx2
+    where Self: SimdReg<i16> +
+                SimdReg<i32> +
+                SimdAdd<i32,i32,i32> +
+                SimdPromote<i16,i32> {
+    type Lhs = Regs<<Self as SimdReg<i32>>::Reg,2>;
+    type Rhs = Regs<<Self as SimdReg<i16>>::Reg,1>;
+    type Output = Regs<<Self as SimdReg<i32>>::Reg,2>;
+
+    #[target_feature(enable = "avx2")]
+    unsafe fn add(&self, l: Regs<<Self as SimdReg<i32>>::Reg,2>, r: Regs<<Self as SimdReg<i16>>::Reg,1>)
+                  -> Regs<<Self as SimdReg<i16>>::Reg,2> {
+        let &[la,lb] = l.as_ref();
+
+        let &[r] = r.as_ref();
+        let &[ra,rb] = <Self as SimdPromote<i16,i32>>::promotion(self,r).as_ref();
+
+        unsafe {
+            Regs::new([
+                <Self as SimdAdd<i32,i32,i32>>::add(self,la,ra),
+                <Self as SimdAdd<i32,i32,i32>>::add(self,lb,rb)
+            ])
+        }
+    }
+}
 impl SimdSub<i8,i8,i8> for Avx2 where Self: SimdReg<i8> {
 
     #[inline(always)]

@@ -3040,6 +3040,7 @@ impl SupportMul<Heterogeneous> for (i16, i16, i32) {}
 impl<T> SupportMul<Homogeneous> for (T, T, T) {}
 impl<T> SupportAdd<Homogeneous> for (T, T, T) {}
 impl SupportAdd<Heterogeneous> for (i16,i8,i16) {}
+impl SupportAdd<Heterogeneous> for (i32,i16,i32) {}
 /// Number of elements in a vector
 pub enum Extent<const N: usize> {}
 /// The size of each dimension of a multidimensional array
