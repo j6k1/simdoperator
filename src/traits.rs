@@ -224,6 +224,19 @@ pub trait SimdCombinationQueryVector<OP,SL,SR,SO>
         &self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:OP
     ) -> OwnedVector<SO,N>;
 }
+/// The trait to apply combination unary operators to vectors
+pub trait SimdUnaryCombinationQueryVector<OP,SI,SO>
+    where OP: SimdUnaryOperator<Self,SI, ScalarOutput = SO>,
+          Self: Backend + NativeBackend {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    /// * `r` - Right hand side
+    unsafe fn unary_combination_query_vector<'a,const N: usize>(
+        &self, i:VectorView<'a,SI,N>, operator:OP
+    ) -> OwnedVector<SO,N>;
+}
+/// Apply AddAssign to each element of a Vector
 /// Apply AddAssign to each element of a Vector
 pub trait SimdAddAssignVector<SL,SR> {
     ///
@@ -962,9 +975,18 @@ pub trait BinaryQuery<R,SL,SR,SO> {
               <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
               Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO>;
 }
+/// A trait that represents the ability to perform an arbitrary unary operation and
+/// a subsequent operation on vectors and similar data types
+pub trait UnaryQuery<SI,SO> {
+    type Output;
+    fn unary_query<OP>(self, op: OP) -> Self::Output
+    where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
+          <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
+          Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO>;
+}
 pub(crate) mod kernel {
     use crate::backend::common::Backend;
-    use crate::traits::{NativeBackend, SimdBinaryOperator};
+    use crate::traits::{NativeBackend, SimdBinaryOperator, SimdUnaryOperator};
     use crate::{OwnedVector, VectorView};
 
     /// The trait to apply combination operators to vectors kernel
@@ -977,6 +999,19 @@ pub(crate) mod kernel {
         /// * `r` - Right hand side
         fn combination_query_vector<'a, 'b, const N: usize, const LANES: usize>(
             &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+        ) -> OwnedVector<SO, N>;
+    }
+
+    /// The trait to apply combination unary operators to vectors kernel
+    pub trait SimdUnaryCombinationQueryVectorKernel<OP, SI, SO>
+        where OP: SimdUnaryOperator<Self, SI, ScalarOutput = SO>,
+              Self: Backend + NativeBackend {
+        ///
+        /// # Arguments
+        /// * `l` - Left hand side
+        /// * `r` - Right hand side
+        fn unary_combination_query_vector<'a, 'b, const N: usize, const LANES: usize>(
+            &self, i: VectorView<'a, SI, N>, operator: OP
         ) -> OwnedVector<SO, N>;
     }
 }

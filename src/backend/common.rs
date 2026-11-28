@@ -6,7 +6,7 @@ use std::ops::{Add, AddAssign, Mul, Sub};
 use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMulVector, SimdSubVector, SimdMask, SimdScalarMulVector, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportMul, FoldRegs, SimdOuterProduct, SimdMulAssignVector, SimdSubAssignVector, SimdShiftWidth, SimdScalarMulAssignVector, SimdAddAssignMatrix, SimdScalarMulAssignMatrix, SimdScalarMulMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScaler, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, SimdPartialOperator, BinaryOperator, ToSimdBinaryOperator, SimdResolvePatrialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SupportAdd, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePatrialUnaryOperator, SimdResolveUnaryOperator};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
-use crate::traits::kernel::SimdCombinationQueryVectorKernel;
+use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
 
 /// A trait that defines the instantiation of a SIMD arithmetic backend
 pub trait Backend: Sized + Send + Sync + 'static {
@@ -1247,65 +1247,53 @@ impl<BE,OP,SL,SR,SO> SimdCombinationQueryVectorKernel<OP,SL,SR,SO> for BE
         }
     }
 }
-/*
-impl<T,BE> SimdAddAssignVector<T,T> for BE
-    where BE: Backend +
-              SimdReg<T> +
-              SimdLanes<T> +
-              SimdRows<T> +
-              SimdMask<T> +
-              SimdAdd<T,T,T,Lhs=<Self as SimdReg<T>>::Reg,Rhs=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg> +
-              SimdLoad<T> +
-              SimdStore<T>,
-          T: Default + Add<Output=T> + Copy {
-    #[target_feature(enable = "avx2")]
-    unsafe fn add_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,T,N>, r: VectorView<'b,T,N>) {
+impl<BE,OP,SI,SO> SimdUnaryCombinationQueryVectorKernel<OP,SI,SO> for BE
+    where BE: Backend + NativeBackend +
+              SimdReg<SI> +
+              SimdReg<SO> +
+              SimdLoadSeq<SI,<OP as SimdUnaryOperator<Self,SI>>::Input> +
+              SimdStoreSeq<SO,<OP as SimdUnaryOperator<Self,SI>>::Output> +
+              SimdPartialLoadSeq<SI,<OP as SimdUnaryOperator<Self,SI>>::Input> +
+              SimdPartialStoreSeq<SO,<OP as SimdUnaryOperator<Self,SI>>::Output>,
+          OP: SimdUnaryOperator<Self,SI,ScalarOutput = SO>,
+          SI: Copy,
+          SO: Default + Copy {
+    #[inline(always)]
+    fn unary_combination_query_vector<'a, const N: usize, const LANES: usize>(
+        &self, l: VectorView<'a, SI, N>, operator: OP
+    ) -> OwnedVector<SO, N> {
+        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
+
         unsafe {
-            let mut l = l;
-            let ref_l = l.as_mut();
-            let ref_r = r.as_ref();
+            let ref_l = l.as_ref();
+            let ref_o = rs.as_mut();
 
-            let chunks_l = ref_l.chunks_exact_mut(<Self as SimdLanes<T>>::LANES);
-            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<T>>::LANES);
+            let chunks_l = ref_l.chunks_exact(LANES);
+            let chunks_o = ref_o.chunks_exact_mut(LANES);
 
-            for (cl,cr) in chunks_l.zip(chunks_r) {
-                let ra = self.load(cl.as_ptr());
-                let rb = self.load(cr.as_ptr());
+            for (co,cl) in chunks_o.zip(chunks_l) {
+                let ra = self.load_seq(cl.as_ptr());
 
-                let rr = self.add(ra,rb);
+                let rr = operator.apply_lanes(ra);
 
-                self.store(cl.as_mut_ptr(),rr);
+                self.store_seq(co.as_mut_ptr(),rr);
             }
 
-            let chuks_l_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<T>>::LANES).into_remainder();
-            let chuks_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<T>>::LANES).remainder();
+            let chuks_l_remainder = ref_l.chunks_exact(LANES).remainder();
+            let chuks_o_remainder = ref_o.chunks_exact_mut(LANES).into_remainder();
 
-            if N % <Self as SimdLanes<T>>::LANES != 0 {
-                for (l,r) in chuks_l_remainder.iter_mut().zip(chuks_r_remainder.iter()) {
-                    *l = *l + *r;
-                }
+            if N % LANES != 0 {
+                let ra = self.partial_load_seq::<N>(chuks_l_remainder);
+
+                let rr = operator.apply_lanes(ra);
+
+                self.partial_store_seq::<N>(chuks_o_remainder,rr);
             }
+
+            rs
         }
     }
 }
-impl<T,BE> SimdAddVector<T,T,T> for BE
-    where BE: Backend +
-              SimdAddAssignVector<T,T>,
-              T: Copy {
-    #[target_feature(enable = "avx2")]
-    unsafe fn add_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'b,T,N>)
-        -> OwnedVector<T,N> {
-        let mut acc = OwnedVector::from(Box::<[T;N]>::from(&l));
-
-        let l = VectorMutView::<T,N>::from(&mut acc);
-
-        unsafe { <Self as SimdAddAssignVector<T,T>>::add_assign_vector(self,l,r) };
-
-        acc
-    }
-}
-
- */
 impl<T,BE> SimdSubAssignVector<T,T> for BE
     where BE: Backend +
               SimdReg<T> +
