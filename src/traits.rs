@@ -137,6 +137,18 @@ pub trait SimdBinaryOperator<BE,SL,SR>
     fn apply_scalar(&self,l:SL,r:SR) -> Self::ScalarOutput;
     fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdBinaryOperator<BE,SL,SR>;
 }
+/// A trait that represents unary operators
+pub trait SimdUnaryOperator<BE,SI>
+    where BE: Backend + NativeBackend,
+          Self: Sized {
+    type Input: Copy;
+    type Output: Copy;
+    type ScalarOutput: Copy;
+
+    fn apply_lanes(&self, i:Self::Input) -> Self::Output;
+    fn apply_scalar(&self,i:SI) -> Self::ScalarOutput;
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdUnaryOperator<BE,SI>;
+}
 /// A trait that represents a subset of operators used in combination
 pub trait SimdPartialOperator<BE> where Self: Sized {
     fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdPartialOperator<BE>;
@@ -152,6 +164,20 @@ pub trait SimdResolvePatrialBinaryOperator<P,OP,SL,SR,SO>
 pub trait SimdResolveBinaryOperator<OP,SL,SR,SO>
     where Self: Backend + NativeBackend {
     type NativeOperator: SimdBinaryOperator<Self,SL,SR,ScalarOutput=SO>;
+    fn resolve_operator(&self,operator:&OP) -> Self::NativeOperator;
+}
+/// A property that converts unary operators in the abstract layer to operator types associated with a specific backend
+pub trait SimdResolvePatrialUnaryOperator<P,OP,SI,SO>
+    where Self: Backend + NativeBackend,
+          P: ToSimdUnaryOperator<Self> {
+    type NativeOperator: SimdUnaryOperator<Self,SI,ScalarOutput=SO>;
+    fn resolve_operator(&self,parent_operator:<P as ToSimdUnaryOperator<Self>>::NativeOperator,operator:&OP) -> Self::NativeOperator;
+}
+/// A feature that converts unary operators within the abstraction layer into operator types associated
+/// with specific backends
+pub trait SimdResolveUnaryOperator<OP,SI,SO>
+    where Self: Backend + NativeBackend {
+    type NativeOperator: SimdUnaryOperator<Self,SI,ScalarOutput=SO>;
     fn resolve_operator(&self,operator:&OP) -> Self::NativeOperator;
 }
 /// The trait to apply operators to vectors
@@ -897,6 +923,17 @@ pub trait BinaryOperator: 'static
     /// Combine the operation on the left-hand side with the subsequent operation
     fn compose<F: Fn(Self) -> OP,OP,>(self, f: F) -> OP where OP: BinaryOperator;
 }
+/// A type representing an abstract operator for combining or applying arbitrary unary operations
+pub trait UnaryOperator: 'static
+    where Self: Sized {
+    /// Scalar type on the input.
+    type Input: Copy;
+    /// Scalar type on the output.
+    type Output: Copy;
+
+    /// Combine the unary operation on the left-hand side with the operation immediately following it
+    fn compose<F: Fn(Self) -> OP,OP,>(self, f: F) -> OP where OP: UnaryOperator;
+}
 /// Conversion from an abstract operator object to an operator object that actually performs calculations
 pub trait ToSimdBinaryOperator<BE>: BinaryOperator
     where Self: Sized,
@@ -906,8 +943,18 @@ pub trait ToSimdBinaryOperator<BE>: BinaryOperator
 
     fn to_simd_operator(&self,backend:&BE) -> Self::NativeOperator;
 }
+/// Conversion from an abstract operator object for unary operators to an operator object
+/// that actually performs the calculation
+pub trait ToSimdUnaryOperator<BE>: UnaryOperator
+    where Self: Sized,
+          BE: Backend + NativeBackend {
+
+    type NativeOperator: SimdUnaryOperator<BE,Self::Input,ScalarOutput=Self::Output>;
+
+    fn to_simd_operator(&self,backend:&BE) -> Self::NativeOperator;
+}
 /// A trait that represents the ability to perform an arbitrary binary operation and
-/// a subsequent operation on vectors and similar data types4
+/// a subsequent operation on vectors and similar data types
 pub trait BinaryQuery<R,SL,SR,SO> {
     type Output;
     fn query<OP>(self, rhs: R, op: OP) -> Self::Output
