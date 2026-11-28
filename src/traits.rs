@@ -154,7 +154,7 @@ pub trait SimdPartialOperator<BE> where Self: Sized {
     fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdPartialOperator<BE>;
 }
 /// A trait that converts operators in the abstract layer into operator types associated with specific backends
-pub trait SimdResolvePatrialBinaryOperator<P,OP,SL,SR,SO>
+pub trait SimdResolvePartialBinaryOperator<P,OP,SL,SR,SO>
     where Self: Backend + NativeBackend,
           P: ToSimdBinaryOperator<Self> {
     type NativeOperator: SimdBinaryOperator<Self,SL,SR,ScalarOutput=SO>;
@@ -167,7 +167,7 @@ pub trait SimdResolveBinaryOperator<OP,SL,SR,SO>
     fn resolve_operator(&self,operator:&OP) -> Self::NativeOperator;
 }
 /// A property that converts unary operators in the abstract layer to operator types associated with a specific backend
-pub trait SimdResolvePatrialUnaryOperator<P,OP,SI,SO>
+pub trait SimdResolvePartialUnaryOperator<P,OP,SI,SO>
     where Self: Backend + NativeBackend,
           P: ToSimdUnaryOperator<Self> {
     type NativeOperator: SimdUnaryOperator<Self,SI,ScalarOutput=SO>;
