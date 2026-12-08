@@ -214,8 +214,7 @@ pub trait SimdQueryVectorStoreSeq<SL,SR,SO,OP> {
 }
 /// The trait to apply combination operators to vectors
 pub trait SimdCombinationQueryVector<OP,SL,SR,SO>
-    where OP: SimdBinaryOperator<Self,SL,SR, ScalarOutput = SO>,
-          Self: Backend + NativeBackend {
+    where Self: Backend {
     ///
     /// # Arguments
     /// * `l` - Left hand side
@@ -968,12 +967,12 @@ pub trait ToSimdUnaryOperator<BE>: UnaryOperator
 }
 /// A trait that represents the ability to perform an arbitrary binary operation and
 /// a subsequent operation on vectors and similar data types
-pub trait BinaryQuery<R,SL,SR,SO> {
+pub trait BinaryQuery<BE,R,SL,SR,SO>
+    where BE: Backend,
+          SO: 'static {
     type Output;
     fn query<OP>(self, rhs: R, op: OP) -> Self::Output
-        where OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
-              <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
-              Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO>;
+        where BE: SimdCombinationQueryVector<OP,SL,SR,SO>;
 }
 /// A trait that represents the ability to perform an arbitrary unary operation and
 /// a subsequent operation on vectors and similar data types
@@ -997,7 +996,7 @@ pub(crate) mod kernel {
         /// # Arguments
         /// * `l` - Left hand side
         /// * `r` - Right hand side
-        fn combination_query_vector<'a, 'b, const N: usize, const LANES: usize>(
+        fn combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
             &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
         ) -> OwnedVector<SO, N>;
     }

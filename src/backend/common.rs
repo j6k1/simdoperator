@@ -1207,7 +1207,7 @@ impl<BE,OP,SL,SR,SO> SimdCombinationQueryVectorKernel<OP,SL,SR,SO> for BE
           SR: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    fn combination_query_vector<'a, 'b, const N: usize, const LANES: usize>(
+    fn combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
         &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
     ) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));

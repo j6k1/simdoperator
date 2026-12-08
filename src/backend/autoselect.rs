@@ -3,6 +3,9 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
+use crate::traits::{BinaryOperator, SimdBinaryOperator, SimdCombinationQueryVector, SimdLanes, ToSimdBinaryOperator};
+use crate::traits::kernel::SimdCombinationQueryVectorKernel;
+use crate::{OwnedVector, VectorView};
 
 /// The selected backend.
 #[derive(Clone)]
@@ -38,6 +41,24 @@ impl From<Avx2> for AutoSelect {
     fn from(value: Avx2) -> Self {
         AutoSelect {
             selected: SelectedBackend::Avx2(value)
+        }
+    }
+}
+impl<OP,SL,SR,SO> SimdCombinationQueryVector<OP,SL,SR,SO> for AutoSelect
+    where Avx2: Backend +
+                SimdCombinationQueryVector<OP,SL,SR,SO>,
+          OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
+          SL: Copy,
+          SR: Copy,
+          SO: Default + Copy {
+    #[target_feature(enable = "avx2")]
+    unsafe fn combination_query_vector<'a, 'b, const N: usize>(
+        &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+    ) -> OwnedVector<SO,N> {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.combination_query_vector(l,r,operator) }
+            }
         }
     }
 }

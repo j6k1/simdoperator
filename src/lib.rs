@@ -2290,64 +2290,30 @@ impl<'a,BE,SL,SR,SO,const N: usize,const M: usize,const K: usize> Product<Column
         o.bind::<BE>().unwrap()
     }
 }
-impl<'a,'b,SL,SR,SO,const N: usize> BinaryQuery<Vector<'b,SR,N,AutoSelect>,SL,SR,SO> for Vector<'a,SL,N,AutoSelect>
-    where SO: 'static {
-    type Output = AccVector<SO,N,AutoSelect>;
+impl<'a,'b,BE,SL,SR,SO,const N: usize> BinaryQuery<BE,Vector<'b,SR,N,BE>,SL,SR,SO> for Vector<'a,SL,N,BE>
+    where BE: Backend,
+          SO: 'static {
+    type Output = AccVector<SO,N,BE>;
 
     #[inline(always)]
-    fn query<OP>(self, rhs: Vector<'b,SR,N,AutoSelect>, op: OP) -> AccVector<SO,N,AutoSelect>
-        where OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
-              <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
-              Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO> {
-        let o = match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.combination_query_vector((&self).into(), (&rhs).into(), op.to_simd_operator(backend)) }
-            }
-        };
+    fn query<OP>(self, rhs: Vector<'b,SR,N,BE>, op: OP) -> AccVector<SO,N,BE>
+        where BE: SimdCombinationQueryVector<OP,SL,SR,SO> {
+        let o = unsafe { self.backend.combination_query_vector((&self).into(), (&rhs).into(), op) };
 
-        o.bind_auto().unwrap()
+        o.bind::<BE>().unwrap()
     }
 }
-impl<'a,'b,SL,SR,SO,const N: usize> BinaryQuery<Vector<'b,SR,N,Avx2>,SL,SR,SO> for Vector<'a,SL,N,Avx2>
-    where SO: 'static {
-    type Output = AccVector<SO,N,Avx2>;
+impl<'a,BE,SL,SR,SO,const N: usize> BinaryQuery<BE,Vector<'a,SR,N,BE>,SL,SR,SO> for AccVector<SL,N,BE>
+    where BE: Backend,
+          SO: 'static,
+          for<'b> Vector<'b,SL,N,BE>: From<&'b AccVector<SL,N,BE>>,
+          for<'b> Vector<'b,SL,N,BE>: BinaryQuery<BE,Vector<'b,SR,N,BE>,SL,SR,SO,Output=AccVector<SO,N,BE>> {
+    type Output = AccVector<SO,N,BE>;
 
     #[inline(always)]
-    fn query<OP>(self, rhs: Vector<'b,SR,N,Avx2>, op: OP) -> AccVector<SO,N,Avx2>
-        where OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
-              <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
-              Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO> {
-        let o =  unsafe { self.backend.combination_query_vector((&self).into(), (&rhs).into(), op.to_simd_operator(&self.backend)) };
-
-        o.bind::<Avx2>().unwrap()
-    }
-}
-impl<'a,SL,SR,SO,const N: usize> BinaryQuery<Vector<'a,SR,N,AutoSelect>,SL,SR,SO> for AccVector<SL,N,AutoSelect>
-    where SO: 'static,
-          for<'b> Vector<'b,SL,N,AutoSelect>: From<&'b AccVector<SL,N,AutoSelect>>,
-          for<'b> Vector<'b,SL,N,AutoSelect>: BinaryQuery<Vector<'b,SR,N,AutoSelect>,SL,SR,SO,Output=AccVector<SO,N,AutoSelect>> {
-    type Output = AccVector<SO,N,AutoSelect>;
-
-    #[inline(always)]
-    fn query<OP>(self, rhs: Vector<'a,SR,N,AutoSelect>, op: OP) -> AccVector<SO,N,AutoSelect>
-        where OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
-              <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
-              Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO> {
-        Vector::<SL,N,AutoSelect>::from(&self).query(rhs, op)
-    }
-}
-impl<'a,SL,SR,SO,const N: usize> BinaryQuery<Vector<'a,SR,N,Avx2>,SL,SR,SO> for AccVector<SL,N,Avx2>
-    where SO: 'static,
-          for<'b> Vector<'b,SL,N,Avx2>: From<&'b AccVector<SL,N,Avx2>>,
-          for<'b> Vector<'b,SL,N,Avx2>: BinaryQuery<Vector<'b,SR,N,Avx2>,SL,SR,SO,Output=AccVector<SO,N,Avx2>> {
-    type Output = AccVector<SO,N,Avx2>;
-
-    #[inline(always)]
-    fn query<OP>(self, rhs: Vector<'a,SR,N,Avx2>, op: OP) -> AccVector<SO,N,Avx2>
-        where OP: BinaryOperator<Lhs=SL,Rhs=SR,Output=SO> + ToSimdBinaryOperator<Avx2>,
-              <OP as ToSimdBinaryOperator<Avx2>>::NativeOperator: SimdBinaryOperator<Avx2,SL,SR,ScalarOutput=SO>,
-              Avx2: SimdCombinationQueryVector<<OP as ToSimdBinaryOperator<Avx2>>::NativeOperator,SL,SR,SO> {
-        Vector::<SL,N,Avx2>::from(&self).query(rhs, op)
+    fn query<OP>(self, rhs: Vector<'a,SR,N,BE>, op: OP) -> AccVector<SO,N,BE>
+        where BE: SimdCombinationQueryVector<OP,SL,SR,SO> {
+        Vector::<SL,N,BE>::from(&self).query(rhs, op)
     }
 }
 impl<'a,'b,SI,SO,const N: usize> UnaryQuery<SI,SO> for Vector<'a,SI,N,AutoSelect>
