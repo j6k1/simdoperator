@@ -7,7 +7,7 @@ use crate::backend::autoselect::{AutoSelect, SelectedBackend};
 use crate::backend::avx2::Avx2;
 use crate::error::{InstantiationError, TryFromSliceError};
 use crate::backend::common::{Backend, Extent};
-use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScaler, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, BinaryOperator, SimdCombinationQueryVector, ToSimdBinaryOperator, SimdBinaryOperator, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, UnaryOperator, ToSimdUnaryOperator, SimdUnaryOperator, SimdUnaryCombinationQueryVector};
+use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScaler, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector};
 use crate::traits::private::BindBackendBase;
 
 pub mod backend;
@@ -2316,64 +2316,30 @@ impl<'a,BE,SL,SR,SO,const N: usize> BinaryQuery<BE,Vector<'a,SR,N,BE>,SL,SR,SO> 
         Vector::<SL,N,BE>::from(&self).query(rhs, op)
     }
 }
-impl<'a,'b,SI,SO,const N: usize> UnaryQuery<SI,SO> for Vector<'a,SI,N,AutoSelect>
-    where SO: 'static {
-    type Output = AccVector<SO,N,AutoSelect>;
+impl<'a,BE,SI,SO,const N: usize> UnaryQuery<BE,SI,SO> for Vector<'a,SI,N,BE>
+    where BE: Backend,
+          SO: 'static {
+    type Output = AccVector<SO,N,BE>;
 
     #[inline(always)]
-    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,AutoSelect>
-        where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
-              <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
-              Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO> {
-        let o = match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.unary_combination_query_vector((&self).into(), op.to_simd_operator(backend)) }
-            }
-        };
+    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,BE>
+        where BE: SimdUnaryCombinationQueryVector<OP,SI,SO> {
+        let o =  unsafe { self.backend.unary_combination_query_vector((&self).into(), op) };
 
-        o.bind_auto().unwrap()
+        o.bind::<BE>().unwrap()
     }
 }
-impl<'a,'b,SI,SO,const N: usize> UnaryQuery<SI,SO> for Vector<'a,SI,N,Avx2>
-    where SO: 'static {
-    type Output = AccVector<SO,N,Avx2>;
+impl<'a,BE,SI,SO,const N: usize> UnaryQuery<BE,SI,SO> for AccVector<SI,N,BE>
+    where BE: Backend,
+          SO: 'static,
+          for<'b> Vector<'b,SI,N,BE>: From<&'b AccVector<SI,N,BE>>,
+          for<'b> Vector<'b,SI,N,BE>: UnaryQuery<BE,SI,SO,Output=AccVector<SO,N,BE>> {
+    type Output = AccVector<SO,N,BE>;
 
     #[inline(always)]
-    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,Avx2>
-        where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
-              <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
-              Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO> {
-        let o =  unsafe { self.backend.unary_combination_query_vector((&self).into(), op.to_simd_operator(&self.backend)) };
-
-        o.bind::<Avx2>().unwrap()
-    }
-}
-impl<'a,SI,SO,const N: usize> UnaryQuery<SI,SO> for AccVector<SI,N,AutoSelect>
-    where SO: 'static,
-          for<'b> Vector<'b,SI,N,AutoSelect>: From<&'b AccVector<SI,N,AutoSelect>>,
-          for<'b> Vector<'b,SI,N,AutoSelect>: UnaryQuery<SI,SO,Output=AccVector<SO,N,AutoSelect>> {
-    type Output = AccVector<SO,N,AutoSelect>;
-
-    #[inline(always)]
-    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,AutoSelect>
-        where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
-              <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
-              Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO> {
-              Vector::<SI,N,AutoSelect>::from(&self).unary_query(op)
-    }
-}
-impl<'a,SI,SO,const N: usize> UnaryQuery<SI,SO> for AccVector<SI,N,Avx2>
-    where SO: 'static,
-          for<'b> Vector<'b,SI,N,Avx2>: From<&'b AccVector<SI,N,Avx2>>,
-          for<'b> Vector<'b,SI,N,Avx2>: UnaryQuery<SI,SO,Output=AccVector<SO,N,Avx2>> {
-    type Output = AccVector<SO,N,Avx2>;
-
-    #[inline(always)]
-    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,Avx2>
-        where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
-              <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
-              Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO> {
-            Vector::<SI,N,Avx2>::from(&self).unary_query(op)
+    fn unary_query<OP>(self, op: OP) -> AccVector<SO,N,BE>
+        where BE: SimdUnaryCombinationQueryVector<OP,SI,SO> {
+        Vector::<SI,N,BE>::from(&self).unary_query(op)
     }
 }
 impl<'b,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for VectorMut<'_,SL,N,AutoSelect>

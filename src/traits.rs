@@ -3,7 +3,6 @@
 use std::fmt::Debug;
 use std::mem::MaybeUninit;
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
-use crate::backend::avx2::Avx2;
 use crate::backend::common::{Backend, Extent};
 use crate::traits::private::BindBackendBase;
 
@@ -225,8 +224,7 @@ pub trait SimdCombinationQueryVector<OP,SL,SR,SO>
 }
 /// The trait to apply combination unary operators to vectors
 pub trait SimdUnaryCombinationQueryVector<OP,SI,SO>
-    where OP: SimdUnaryOperator<Self,SI, ScalarOutput = SO>,
-          Self: Backend + NativeBackend {
+    where Self: Backend {
     ///
     /// # Arguments
     /// * `l` - Left hand side
@@ -976,12 +974,12 @@ pub trait BinaryQuery<BE,R,SL,SR,SO>
 }
 /// A trait that represents the ability to perform an arbitrary unary operation and
 /// a subsequent operation on vectors and similar data types
-pub trait UnaryQuery<SI,SO> {
+pub trait UnaryQuery<BE,SI,SO>
+    where BE: Backend,
+          SO: 'static {
     type Output;
     fn unary_query<OP>(self, op: OP) -> Self::Output
-    where OP: UnaryOperator<Input=SI,Output=SO> + ToSimdUnaryOperator<Avx2>,
-          <OP as ToSimdUnaryOperator<Avx2>>::NativeOperator: SimdUnaryOperator<Avx2,SI,ScalarOutput=SO>,
-          Avx2: SimdUnaryCombinationQueryVector<<OP as ToSimdUnaryOperator<Avx2>>::NativeOperator,SI,SO>;
+    where BE: SimdUnaryCombinationQueryVector<OP,SI,SO>;
 }
 pub(crate) mod kernel {
     use crate::backend::common::Backend;
@@ -1009,7 +1007,7 @@ pub(crate) mod kernel {
         /// # Arguments
         /// * `l` - Left hand side
         /// * `r` - Right hand side
-        fn unary_combination_query_vector<'a, 'b, const N: usize, const LANES: usize>(
+        fn unary_combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
             &self, i: VectorView<'a, SI, N>, operator: OP
         ) -> OwnedVector<SO, N>;
     }

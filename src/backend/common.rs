@@ -1259,7 +1259,7 @@ impl<BE,OP,SI,SO> SimdUnaryCombinationQueryVectorKernel<OP,SI,SO> for BE
           SI: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    fn unary_combination_query_vector<'a, const N: usize, const LANES: usize>(
+    fn unary_combination_query_vector_kernel<'a, const N: usize, const LANES: usize>(
         &self, l: VectorView<'a, SI, N>, operator: OP
     ) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
