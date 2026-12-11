@@ -26,7 +26,7 @@ pub trait SimdSub<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> {
     /// # Arguments
     /// * `l` - Left hand side of the Subtraction
     /// * `r` - Right hand side of the Subtraction
-    fn sub(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdReg<SO>>::Reg;
+    unsafe fn sub(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdReg<SO>>::Reg;
 }
 /// Multiply at the SIMD register level
 pub trait SimdMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + SimdAdd<SO,SO,SO> + Sized {
@@ -35,7 +35,7 @@ pub trait SimdMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + SimdAdd<S
     /// # Arguments
     /// * `l` - Left hand side of the Multiply
     /// * `r` - Right hand side of the Multiply
-    fn mul(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output;
+    unsafe fn mul(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output;
 }
 /// Multiply a scalar by a SIMD register
 pub trait SimdScalarMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + SimdMul<SL,SR,SO> {
@@ -43,7 +43,7 @@ pub trait SimdScalarMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + Sim
     /// # Arguments
     /// * `l` - Left hand side of the Multiply
     /// * `r` - Right hand side of the Multiply
-    fn scalarmul(&self,l:SL,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output;
+    unsafe fn scalarmul(&self,l:SL,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output;
 }
 /// Apply the sign to each element of the register
 pub trait SimdSign<S>: SimdReg<S>
@@ -66,7 +66,7 @@ pub trait SimdBitOr<S>: SimdReg<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise OR
     /// * `r` - Right hand side of the Bitwise OR
-    fn bitor(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
+    unsafe fn bitor(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
 }
 /// Bitwise AND at the SIMD register level
 pub  trait SimdBitAnd<S>: SimdReg<S>
@@ -76,7 +76,7 @@ pub  trait SimdBitAnd<S>: SimdReg<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise AND
     /// * `r` - Right hand side of the Bitwise AND
-    fn bitand(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
+    unsafe fn bitand(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
 }
 /// Bitwise XOR at the SIMD register level
 pub trait SimdBitXor<S>: SimdReg<S>
@@ -86,42 +86,42 @@ pub trait SimdBitXor<S>: SimdReg<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise XOR
     /// * `r` - Right hand side of the Bitwise XOR
-    fn bitxor(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
+    unsafe fn bitxor(&self,l:<Self as SimdReg<S>>::Reg,r:<Self as SimdReg<<S as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<S>>::Reg;
 }
 /// Bitwise NOT at the SIMD register level
 pub trait SimdBitNot<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `v` - A register that stores a bit not
-    fn bitnot(&self,v:Self::Reg) -> Self::Reg;
+    unsafe fn bitnot(&self,v:Self::Reg) -> Self::Reg;
 }
 /// Generate register values for the shift width of each element of the SIMD register
 pub trait SimdShiftWidth<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `w` - Scalar value of the shift width
-    fn shift_width(&self,w:usize) -> Self::ShiftWidth;
+    unsafe fn shift_width(&self,w:usize) -> Self::ShiftWidth;
 }
 /// Generate register values for bits left shift of each element of the SIMD register
 pub trait SimdShl<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `w` - shift width
-    fn shl(&self,v:Self::Reg,w:<Self as SimdReg<S>>::ShiftWidth) -> Self::Reg;
+    unsafe fn shl(&self,v:Self::Reg,w:<Self as SimdReg<S>>::ShiftWidth) -> Self::Reg;
 }
 /// Generate register values for bits right shift of each element of the SIMD register
 pub trait SimdShr<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `w` - shift width
-    fn shr(&self,v:Self::Reg,w:<Self as SimdReg<S>>::ShiftWidth) -> Self::Reg;
+    unsafe fn shr(&self,v:Self::Reg,w:<Self as SimdReg<S>>::ShiftWidth) -> Self::Reg;
 }
 /// Generate register values for splatting a scalar value into a SIMD register
 pub trait SimdSplat<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `v` - A scalar value that will be splatted into a SIMD register
-    fn splat(&self,v:S) -> Self::Reg;
+    unsafe fn splat(&self,v:S) -> Self::Reg;
 }
 /// A trait that represents binary operators
 pub trait SimdBinaryOperator<BE,SL,SR>
@@ -521,7 +521,7 @@ pub trait SimdHSum<S>: SimdReg<S> {
     ///
     /// # Arguments
     /// * `v` - SIMD register
-    fn hsum(&self,v:Self::Reg) -> S;
+    unsafe fn hsum(&self,v:Self::Reg) -> S;
 }
 /// Max each element in the SIMD register as a single scalar value and returns the result
 pub trait SimdHMax<S>: SimdReg<S> {
@@ -541,7 +541,7 @@ pub trait SimdHMin<S>: SimdReg<S> {
 pub trait SimdTranspose<S,const ROWS: usize> where Self: SimdReg<S> {
     /// # Arguments
     /// * `v` - SIMD registers
-    fn transpose<'a,const N: usize,const M: usize>(v:[Self::Reg; ROWS]) -> [Self::Reg; ROWS];
+    unsafe fn transpose<'a,const N: usize,const M: usize>(v:[Self::Reg; ROWS]) -> [Self::Reg; ROWS];
 }
 /// Define the number of lanes in SIMD for each type
 pub trait SimdLanes<S> {
@@ -625,9 +625,9 @@ pub trait SimdRegBuf {
     /// Temporary buffer
     type Buffer: AsRef<[MaybeUninit<u8>]> + AsMut<[MaybeUninit<u8>]>;
     /// Returns uninitialized memory
-    fn uninit() -> Self::Buffer;
+    unsafe fn uninit() -> Self::Buffer;
     /// Returns initialized memory
-    fn initialized<T>(input: &[T], rem: usize) -> Self::Buffer;
+    unsafe fn initialized<T>(input: &[T], rem: usize) -> Self::Buffer;
 }
 /// Read values from memory that are smaller than the size of the multi-element SIMD register
 /// to which they are to be loaded, and store them in the multi-element SIMD register.
@@ -647,17 +647,17 @@ pub trait SimdPartialStoreSeq<S,R>
 }
 /// Generating Mask Registers
 pub trait SimdMask<S>: SimdReg<S> {
-    fn cmp_gt(&self,a:Self::Reg,b:Self::Reg) -> Self::Mask;
-    fn cmp_eq(&self,a:Self::Reg,b:Self::Reg) -> Self::Mask;
-    fn select(&self,mask:Self::Mask,a:Self::Reg,b:Self::Reg) -> Self::Reg;
-    fn mask_zero(&self,m:Self::Mask,a:Self::Reg) -> Self::Reg;
-    fn tail_mask(&self,index: usize, total: usize) -> Self::Mask;
+    unsafe fn cmp_gt(&self,a:Self::Reg,b:Self::Reg) -> Self::Mask;
+    unsafe fn cmp_eq(&self,a:Self::Reg,b:Self::Reg) -> Self::Mask;
+    unsafe fn select(&self,mask:Self::Mask,a:Self::Reg,b:Self::Reg) -> Self::Reg;
+    unsafe fn mask_zero(&self,m:Self::Mask,a:Self::Reg) -> Self::Reg;
+    unsafe fn tail_mask(&self,index: usize, total: usize) -> Self::Mask;
 }
 /// Reinterpreting the Bit Sequence of SIMD Registers
 pub trait SimdReinterpret<SS,SD>: SimdReg<SS> + SimdReg<SD> {
     /// # Arguments
     /// * `reg` - SIMD register to reinterpret
-    fn reinterpret(&self,reg:<Self as SimdReg<SS>>::Reg) -> <Self as SimdReg<SD>>::Reg;
+    unsafe fn reinterpret(&self,reg:<Self as SimdReg<SS>>::Reg) -> <Self as SimdReg<SD>>::Reg;
 }
 /// Upcasting the Type of a SIMD Register
 pub trait SimdPromote<SS,SD>: SimdReg<SS> +
@@ -666,7 +666,7 @@ pub trait SimdPromote<SS,SD>: SimdReg<SS> +
     type Output: FoldRegs<SD,Self>;
     /// # Arguments
     /// * `reg` - SIMD register to promote
-    fn promotion(&self, reg:<Self as SimdReg<SS>>::Reg) -> <Self as SimdPromote<SS,SD>>::Output;
+    unsafe fn promotion(&self, reg:<Self as SimdReg<SS>>::Reg) -> <Self as SimdPromote<SS,SD>>::Output;
 }
 /// Downcasting the Type of a SIMD Register
 pub trait SimdDemote<SS,SD>: SimdReg<SS> +
@@ -675,7 +675,7 @@ pub trait SimdDemote<SS,SD>: SimdReg<SS> +
     type Input: FoldRegs<SS,Self>;
     /// # Arguments
     /// * `reg` - SIMD register to demote
-    fn demotion(&self, reg:Self::Input) -> <Self as SimdReg<SD>>::Reg;
+    unsafe fn demotion(&self, reg:Self::Input) -> <Self as SimdReg<SD>>::Reg;
 }
 /// Converting the Type of SIMD Registers
 pub trait SimdConvert<SS,SD>: SimdReg<SS> +
@@ -685,7 +685,7 @@ pub trait SimdConvert<SS,SD>: SimdReg<SS> +
     type Output: FoldRegs<SD,Self>;
     /// # Arguments
     /// * `reg` - SIMD register to convert
-    fn convert(&self,reg:Self::Input) -> <Self as SimdConvert<SS,SD>>::Output;
+    unsafe fn convert(&self,reg:Self::Input) -> <Self as SimdConvert<SS,SD>>::Output;
 }
 /// Upcast the registers for each element of a vector
 pub trait SimdPromoteVector<SS,SD> {
@@ -719,13 +719,13 @@ pub trait SimdMulAdd<SL,SR,SO>:
     where <Self as SimdReg<SO>>::Reg: Copy {
     type Acc: FoldRegs<SO,Self>;
     /// Returns an accumulator initialized to zero
-    fn zero_acc(&self) -> Self::Acc;
+    unsafe fn zero_acc(&self) -> Self::Acc;
     /// Returns the result of applying multiplication and addition simultaneously to the SIMD registers
     /// # Arguments
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
     /// * `acc` - Accumulator
-    fn mul_add(&self,l:<Self as SimdReg<SL>>::Reg,
+    unsafe fn mul_add(&self,l:<Self as SimdReg<SL>>::Reg,
                r:<Self as SimdReg<SR>>::Reg,
                acc:Self::Acc) -> Self::Acc;
 }
@@ -736,18 +736,18 @@ pub trait SimdPartialDot<SL,SR,SO>: SimdReg<SL> +
                                     SimdAdd<SO,SO,SO> + Backend + Sized {
     type Output: FoldRegs<SO,Self>;
     /// Returns an accumulator initialized to zero
-    fn zero_acc(&self) -> <Self as SimdPartialDot<SL,SR,SO>>::Output;
+    unsafe fn zero_acc(&self) -> <Self as SimdPartialDot<SL,SR,SO>>::Output;
     /// Returns a partial dot product using SIMD registers
     /// # Arguments
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
     /// * `acc` - Accumulator
-    fn partial_dot(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg,
+    unsafe fn partial_dot(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg,
                    acc:<Self as SimdPartialDot<SL,SR,SO>>::Output) -> <Self as SimdPartialDot<SL,SR,SO>>::Output;
 }
 /// Returns a zero-initialized SIMD register
 pub trait SimdZero<S>: SimdReg<S> {
-    fn zero() -> <Self as SimdReg<S>>::Reg;
+    unsafe fn zero() -> <Self as SimdReg<S>>::Reg;
 }
 /// A marker trait that indicates you are implementing backend functionality yourself
 pub trait NativeBackend: Backend {}

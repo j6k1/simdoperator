@@ -199,7 +199,7 @@ impl<BE,P,IO,T> SimdQueryShrOperator<BE,P,IO,T>
     #[inline(always)]
     pub fn new(backend: &BE,parent:P,width: usize) -> Self {
         let sw = width;
-        let width = backend.shift_width(width);
+        let width = unsafe { backend.shift_width(width) };
 
         Self {
             backend: backend.clone(),
@@ -237,10 +237,10 @@ impl<BE,P,SL,SR> SimdBinaryOperator<BE,SL,SR> for SimdQueryShrOperator<BE,P,Regs
         let &[a,b,c,d] = i.as_ref();
 
         Regs::new([
-            self.backend.shr(a,self.width),
-            self.backend.shr(b,self.width),
-            self.backend.shr(c,self.width),
-            self.backend.shr(d,self.width)
+            unsafe { self.backend.shr(a,self.width) },
+            unsafe { self.backend.shr(b,self.width) },
+            unsafe { self.backend.shr(c,self.width) },
+            unsafe { self.backend.shr(d,self.width) }
         ])
     }
 
@@ -273,10 +273,10 @@ impl<BE,P,SI> SimdUnaryOperator<BE,SI> for SimdQueryShrOperator<BE,P,Regs<<BE as
         let &[a,b,c,d] = i.as_ref();
 
         Regs::new([
-            self.backend.shr(a,self.width),
-            self.backend.shr(b,self.width),
-            self.backend.shr(c,self.width),
-            self.backend.shr(d,self.width)
+            unsafe { self.backend.shr(a,self.width) },
+            unsafe { self.backend.shr(b,self.width) },
+            unsafe { self.backend.shr(c,self.width) },
+            unsafe { self.backend.shr(d,self.width) }
         ])
     }
 
@@ -325,7 +325,7 @@ impl<BE,P,IO,SL,SR,SO> SimdQueryScalarAddOperator<BE,P,IO,SL,SR,SO>
     #[inline(always)]
     pub fn new(backend: &BE,parent:P,value: SR) -> Self {
         let scalar = value;
-        let value = backend.splat(value);
+        let value = unsafe { backend.splat(value) };
 
         Self {
             backend: backend.clone(),
@@ -486,7 +486,7 @@ impl<BE,P,SL,SR> SimdBinaryOperator<BE,SL,SR>
     fn apply_lanes(&self, l: Self::Lhs, r: Self::Rhs) -> Self::Output {
         let i = self.parent.apply_lanes(l,r);
 
-        Regs::new([self.backend.demotion(i)])
+        unsafe { Regs::new([self.backend.demotion(i)]) }
     }
 
     #[inline(always)]
@@ -518,7 +518,7 @@ impl<BE,P,SI> SimdUnaryOperator<BE,SI>
     fn apply_lanes(&self, i: Self::Input) -> Self::Output {
         let i = self.parent.apply_lanes(i);
 
-        Regs::new([self.backend.demotion(i)])
+        unsafe { Regs::new([self.backend.demotion(i)]) }
     }
 
     #[inline(always)]
@@ -631,7 +631,7 @@ impl<T,BE> SimdPartialLoad<T> for BE
     where Self: SimdLoadAligned<T> + SimdReg<T> + SimdRegBuf {
     #[inline(always)]
     unsafe fn partial_load(&self, input: &[T], rem: usize) -> Self::Reg {
-        let tmp = <Self as SimdRegBuf>::initialized(input,rem);
+        let tmp = unsafe { <Self as SimdRegBuf>::initialized(input,rem) };
 
         unsafe { self.load_aligned(tmp.as_ref().as_ptr() as *const u8 as *const T) }
     }
@@ -641,7 +641,7 @@ impl<T,BE> SimdPartialStore<T> for BE
           T: Copy {
     #[inline(always)]
     unsafe fn partial_store(&self, output: &mut [T], reg: Self::Reg, rem: usize) {
-        let mut tmp = <Self as SimdRegBuf>::uninit();
+        let mut tmp = unsafe { <Self as SimdRegBuf>::uninit() };
 
         unsafe { self.store_aligned(tmp.as_mut().as_mut_ptr() as *mut u8 as *mut T, reg) };
 
@@ -717,7 +717,7 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,2>> for BE
         let used_regs = used_regs::<Self,T,2,N>();
 
         let preg = if rem == 0 {
-            <BE as SimdZero<T>>::zero()
+            unsafe { <BE as SimdZero<T>>::zero() }
         } else {
             let offset = used_regs * <Self as SimdLanes<T>>::LANES;
 
@@ -728,7 +728,7 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,2>> for BE
 
         match used_regs {
             0 => {
-                Regs::new([preg, <BE as SimdZero<T>>::zero()])
+                Regs::new([preg, unsafe { <BE as SimdZero<T>>::zero() }])
             },
             1 => {
                 unsafe {
@@ -736,7 +736,7 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,2>> for BE
                 }
             },
             _ => {
-                Regs::new([<BE as SimdZero<T>>::zero(), <BE as SimdZero<T>>::zero()])
+                Regs::new([unsafe { <BE as SimdZero<T>>::zero() }, unsafe { <BE as SimdZero<T>>::zero() }])
             }
         }
     }
@@ -755,7 +755,7 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,4>> for BE
         let used_regs = used_regs::<Self,T,4,N>();
 
         let preg = if rem == 0 {
-            <BE as SimdZero<T>>::zero()
+            unsafe { <BE as SimdZero<T>>::zero() }
         } else {
             let offset = used_regs * <Self as SimdLanes<T>>::LANES;
 
@@ -768,9 +768,9 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,4>> for BE
             0 => {
                 Regs::new([
                     preg,
-                    <BE as SimdZero<T>>::zero(),
-                    <BE as SimdZero<T>>::zero(),
-                    <BE as SimdZero<T>>::zero()])
+                    unsafe { <BE as SimdZero<T>>::zero() },
+                    unsafe { <BE as SimdZero<T>>::zero() },
+                    unsafe { <BE as SimdZero<T>>::zero() }])
             },
             1 => {
                 unsafe {
@@ -802,10 +802,10 @@ impl<T,BE> SimdPartialLoadSeq<T,Regs<<Self as SimdReg<T>>::Reg,4>> for BE
             },
             _ => {
                 Regs::new([
-                    <BE as SimdZero<T>>::zero(),
-                    <BE as SimdZero<T>>::zero(),
-                    <BE as SimdZero<T>>::zero(),
-                    <BE as SimdZero<T>>::zero()
+                    unsafe { <BE as SimdZero<T>>::zero() },
+                    unsafe { <BE as SimdZero<T>>::zero() },
+                    unsafe { <BE as SimdZero<T>>::zero() },
+                    unsafe { <BE as SimdZero<T>>::zero() }
                 ])
             }
         }
@@ -913,7 +913,7 @@ impl<T,BE> SimdPartialStoreSeq<T,Regs<<Self as SimdReg<T>>::Reg,2>> for BE
             let r = match used_regs {
                 0 => a,
                 1 => b,
-                _ => <BE as SimdZero<T>>::zero(),
+                _ => unsafe { <BE as SimdZero<T>>::zero() },
             };
 
             let offset = used_regs * <Self as SimdLanes<T>>::LANES;
@@ -971,7 +971,7 @@ impl<T,BE> SimdPartialStoreSeq<T,Regs<<Self as SimdReg<T>>::Reg,4>> for BE
                 1 => b,
                 2 => c,
                 3 => d,
-                _ => <BE as SimdZero<T>>::zero(),
+                _ => unsafe { <BE as SimdZero<T>>::zero() },
             };
 
             let offset = used_regs * <Self as SimdLanes<T>>::LANES;
@@ -990,7 +990,7 @@ impl<BE> SimdSign<i8> for BE
     type Input = <Self as SimdReg<i8>>::Reg;
     type Output = <Self as SimdReg<i8>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i8>>::Reg, mask: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        self.sub(self.bitxor(l,mask),mask)
+        unsafe { self.sub(self.bitxor(l,mask),mask) }
     }
 }
 impl<BE> SimdSign<i16> for BE
@@ -1001,7 +1001,7 @@ impl<BE> SimdSign<i16> for BE
     type Input = <Self as SimdReg<i16>>::Reg;
     type Output = <Self as SimdReg<i16>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i16>>::Reg, mask: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        self.sub(self.bitxor(l,mask),mask)
+        unsafe { self.sub(self.bitxor(l,mask),mask) }
     }
 }
 impl<BE> SimdSign<i32> for BE
@@ -1012,7 +1012,7 @@ impl<BE> SimdSign<i32> for BE
     type Input = <Self as SimdReg<i32>>::Reg;
     type Output = <Self as SimdReg<i32>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i32>>::Reg, mask: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        self.sub(self.bitxor(l,mask),mask)
+        unsafe { self.sub(self.bitxor(l,mask),mask) }
     }
 }
 impl<BE> SimdSign<i64> for BE
@@ -1023,7 +1023,7 @@ impl<BE> SimdSign<i64> for BE
     type Input = <Self as SimdReg<i64>>::Reg;
     type Output = <Self as SimdReg<i64>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i64>>::Reg, mask: <Self as SimdReg<i64>>::Reg) -> <Self as SimdReg<i64>>::Reg {
-        self.sub(self.bitxor(l,mask),mask)
+        unsafe { self.sub(self.bitxor(l,mask),mask) }
     }
 }
 impl<BE> SimdSign<f32> for BE
@@ -1035,7 +1035,7 @@ impl<BE> SimdSign<f32> for BE
     type Input = <Self as SimdReg<f32>>::Reg;
     type Output = <Self as SimdReg<f32>>::Reg;
     fn sign(&self, l: <Self as SimdReg<f32>>::Reg, mask: <Self as SimdReg<u32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
-        self.bitxor(l,mask)
+        unsafe { self.bitxor(l,mask) }
     }
 }
 impl<BE> SimdSign<f64> for BE
@@ -1047,7 +1047,7 @@ impl<BE> SimdSign<f64> for BE
     type Input = <Self as SimdReg<f64>>::Reg;
     type Output = <Self as SimdReg<f64>>::Reg;
     fn sign(&self, l: <Self as SimdReg<f64>>::Reg, mask: <Self as SimdReg<u64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
-        self.bitxor(l,mask)
+        unsafe { self.bitxor(l,mask) }
     }
 }
 impl<T,BE,OP> SimdQueryVector<T,OP> for BE
@@ -1059,7 +1059,7 @@ impl<T,BE,OP> SimdQueryVector<T,OP> for BE
           T: Default + Copy,
           OP: SimdBinaryOperator<BE,T,T,Lhs=<BE as SimdReg<T>>::Reg, Rhs=<BE as SimdReg<T>>::Reg, Output=<BE as SimdReg<T>>::Reg, ScalarOutput = T>,
           (T,T,T): SupportAdd<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'b,T,N>,operator: &OP) -> OwnedVector<T,N> {
         let mut rs = OwnedVector::from(Box::new([T::default(); N]));
 
@@ -1106,7 +1106,7 @@ impl<T,BE,OP> SimdQueryAssignVector<T,T,OP> for BE
       T: Copy,
       OP: SimdBinaryOperator<BE,T,T,ScalarOutput = T,Lhs=<Self as SimdReg<T>>::Reg,Rhs=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg>,
       (T,T,T): SupportAdd<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,T,N>, r: VectorView<'b,T,N>,operator: &OP) {
         unsafe {
             let mut l = l;
@@ -1157,7 +1157,7 @@ impl<SL,SR,BE,OP> SimdQueryAssignVector<SL,SR,OP> for BE
               OP: SimdBinaryOperator<BE,SL,SR,ScalarOutput = SL>,
               OP::Output: RegsCount,
               (SL,SR,SL): SupportAdd<Heterogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>,operator: &OP) {
         unsafe {
             let mut l = l;
@@ -1304,7 +1304,7 @@ impl<T,BE> SimdSubAssignVector<T,T> for BE
               SimdLoad<T> +
               SimdStore<T>,
           T: Default + Sub<Output=T> + Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn sub_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,T,N>, r: VectorView<'b,T,N>) {
         unsafe {
             let mut l = l;
@@ -1338,7 +1338,7 @@ impl<T,BE> SimdSubVector<T,T,T> for BE
     where BE: Backend +
               SimdSubAssignVector<T,T>,
       T: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn sub_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'b,T,N>)
         -> OwnedVector<T,N> {
         let mut acc = OwnedVector::from(Box::<[T;N]>::from(&l));
@@ -1366,7 +1366,7 @@ impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
               SR: Copy,
               <Self as SimdMul<SL,SR,SO>>::Output: Copy,
               (SL,SR,SO): SupportMul<Heterogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn mul_vector<'a,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'a,SR,N>)
         -> OwnedVector<SO,N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
@@ -1417,7 +1417,7 @@ impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
           SR: Copy,
           <Self as SimdMul<SL,SR,SL>>::Output: Copy,
           (SL,SR,SL): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn mul_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
         unsafe {
             let mut l = l;
@@ -1463,7 +1463,7 @@ impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
               SR: Copy,
               <Self as SimdMul<SL,SR,SO>>::Output: Copy,
               (SL,SR,SO): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn mul_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>)
         -> OwnedVector<SO,N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
@@ -1518,7 +1518,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVector<SL,SR,SO> for BE
               <Self as SimdReg<SL>>::Reg: Copy,
               <Self as SimdMul<SL,SR,SO>>::Output: Copy,
               (SL,SR,SO): SupportMul<Heterogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalarmul_vector<'a,'b,const N: usize>(&self, l:SL, r: VectorView<'b, SR, N>) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
@@ -1582,7 +1582,7 @@ impl<SL,SR,BE> SimdScalarMulAssignVector<SL,SR> for BE
       <Self as SimdReg<SR>>::Reg: Copy,
       <Self as SimdMul<SL,SR,SR>>::Output: Copy,
       (SL,SR,SL): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalarmul_assign_vector<'a,'b,const N: usize>(&self, l:SL, r: VectorMutView<'b, SR, N>) {
         unsafe {
             let mut r = r;
@@ -1640,7 +1640,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVector<SL,SR,SO> for BE
           <Self as SimdReg<SL>>::Reg: Copy,
           <Self as SimdMul<SL,SR,SO>>::Output: Copy,
           (SL,SR,SO): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalarmul_vector<'a, const N: usize>(&self, l:SL, r: VectorView<'a, SR, N>) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
@@ -1707,7 +1707,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVectorInto<SL,SR,SO> for BE
           <Self as SimdReg<SL>>::Reg: Copy,
           <Self as SimdMul<SL,SR,SO>>::Output: Copy,
           (SL,SR,SO): SupportMul<Heterogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalarmul_vector_into<'a, const N: usize>(&self, l:SL, r: &VectorView<'a, SR, N>, o: VectorMutView<'a, SO, N>) {
         unsafe {
             let s = self.splat(l);
@@ -1770,7 +1770,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVectorInto<SL,SR,SO> for BE
           <Self as SimdReg<SL>>::Reg: Copy,
           <Self as SimdMul<SL,SR,SO>>::Output: Copy,
           (SL,SR,SO): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalarmul_vector_into<'a, const N: usize>(&self, l:SL, r: &VectorView<'a, SR, N>, o: VectorMutView<'a, SO, N>) {
         unsafe {
             let s = self.splat(l);
@@ -1829,7 +1829,7 @@ impl<T,BE> SimdBitAndVector<T> for BE
               SimdBitAnd<T>,
               T: BitsBitAnd + Default + Copy,
               <T as BitsBitAnd>::Bits: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn bitand_vector<'a,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'a,<T as BitsBitAnd>::Bits,N>)
         -> OwnedVector<T,N> {
         let mut i = 0;
@@ -1875,7 +1875,7 @@ impl<T,BE> SimdBitOrVector<T> for BE
               SimdBitOr<T>,
               T: BitsBitOr + Default + Copy,
               <T as BitsBitOr>::Bits: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn bitor_vector<'a,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'a,<T as BitsBitOr>::Bits,N>)
                                         -> OwnedVector<T,N> {
         let mut i = 0;
@@ -1921,7 +1921,7 @@ impl<T,BE> SimdBitXorVector<T> for BE
               SimdBitXor<T>,
               T: BitsBitXor + Default + Copy,
               <T as BitsBitXor>::Bits: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn bitxor_vector<'a,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'a,<T as BitsBitXor>::Bits,N>)
         -> OwnedVector<T,N> {
         let mut i = 0;
@@ -1964,7 +1964,7 @@ impl<T,BE> SimdBitNotVector<T> for BE
               SimdMask<T> +
               SimdBitNot<T>,
               T: BitsBitNot + Default + Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn bitnot_vector<'a,const N: usize>(&self, l: VectorView<'a,T,N>)
         -> OwnedVector<T,N> {
         let mut i = 0;
@@ -2004,12 +2004,12 @@ impl<T,BE> SimdShlVector<T> for BE
               SimdLanes<T> +
               SimdShiftWidth<T>,
               T: BitsShl + Default + Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn shl_vector<'a,const N: usize>(&self, v: VectorView<'a,T,N>, w:usize)
         -> OwnedVector<T,N> {
         let mut rs = OwnedVector::from(Box::new([T::default(); N]));
 
-        let rw = <BE as SimdShiftWidth<T>>::shift_width(self,w);
+        let rw = unsafe { <BE as SimdShiftWidth<T>>::shift_width(self,w) };
 
         unsafe {
             let ref_v = v.as_ref();
@@ -2047,12 +2047,12 @@ impl<T,BE> SimdShrVector<T> for BE
               SimdLanes<T> +
               SimdShiftWidth<T>,
               T: BitsShr + Default + Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn shr_vector<'a,const N: usize>(&self, v: VectorView<'a,T,N>, w:usize)
         -> OwnedVector<T,N> {
         let mut rs = OwnedVector::from(Box::new([T::default(); N]));
 
-        let rw = <BE as SimdShiftWidth<T>>::shift_width(self,w);
+        let rw = unsafe { <BE as SimdShiftWidth<T>>::shift_width(self,w) };
 
         unsafe {
             let ref_v = v.as_ref();
@@ -2094,7 +2094,7 @@ impl<SS,SD,BE> SimdPromoteVector<SS,SD> for BE
           SD: Default + Copy + From<SS>,
           <Self as SimdPromote<SS,SD>>::Output: Copy,
           <Self as SimdReg<SS>>::Reg: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         let mut i = 0;
 
@@ -2136,7 +2136,7 @@ impl<SS,SD,BE> SimdDemoteVector<SS,SD> for BE
           SD: Default + Copy,
           <Self as SimdDemote<SS,SD>>::Input: Copy,
           <Self as SimdReg<SD>>::Reg: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         let mut i = 0;
 
@@ -2179,7 +2179,7 @@ impl<SS,SD,BE> SimdConvertVector<SS,SD> for BE
           SD: Default + Copy,
           <Self as SimdConvert<SS,SD>>::Output: Copy,
           <Self as SimdReg<SS>>::Reg: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         let mut i = 0;
 
@@ -2219,7 +2219,7 @@ impl<T,BE> SimdAddAssignMatrix<T,T> for BE
               SimdLoad<T> +
               SimdStore<T>,
           T: Default + Add<Output=T> + Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn add_assign_matrix<'a,'b,const N: usize,const M: usize>(&self, l: MatrixMutView<'a,T,N,M>, r: MatrixView<'b,T,N,M>) {
         unsafe {
             let mut l = l;
@@ -2267,7 +2267,7 @@ impl<T,BE> SimdScalarMulAssignMatrix<T,T> for BE
           T: Default + Mul<Output=T> + Copy,
           <Self as SimdMul<T,T,T>>::Output: Copy,
           (T,T,T): SupportMul<Homogeneous> {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalar_mul_assign_matrix<'a,const N: usize,const M: usize>(&self, l: T, r: MatrixMutView<'a,T,N,M>) {
         unsafe {
             let rl = <Self as SimdSplat<T>>::splat(self,l);
@@ -2318,7 +2318,7 @@ impl<SL,SR,SO,BE> SimdScalarMulMatrix<SL,SR> for BE
           <Self as SimdMul<SL,SR,SO>>::Output: Copy,
           (SL,SR,SO): SupportMul<Homogeneous> {
     type OutputScalar = SO;
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn scalar_mul_matrix<'a,const N: usize,const M: usize>(&self, l: SL, r: MatrixView<'a,SR,N,M>, acc:MatrixMutView<'a,SO,N,M>) {
         unsafe {
             let rl = <Self as SimdSplat<SL>>::splat(self,l);
@@ -2368,7 +2368,7 @@ impl<SS,SD,BE> SimdConvertMatrix<SS,SD> for BE
           SD: Default + Copy,
           <Self as SimdConvert<SS,SD>>::Output: Copy,
           <Self as SimdReg<SS>>::Reg: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn convert_matrix<'a, const N: usize,const M: usize>(&self, s: MatrixView<'a, SS, N, M>, acc:MatrixMutView<'a,SD,N,M>) {
         unsafe {
             let mut acc = acc;
@@ -2412,7 +2412,7 @@ impl<SL,SR,SO,BE> SimdDotKernel<SL,SR,SO> for BE
           <Self as SimdPartialDot<SL,SR,SO>>::Output: Copy {
     #[inline(always)]
     unsafe fn dot<'a, 'b, const N: usize, const COLS: usize>(&self, l: &VectorView<'a, SL, N>, r: VectorView<'b, SR, N>) -> SO {
-        let mut acc = [<Self as SimdPartialDot<SL,SR,SO>>::zero_acc(self);COLS];
+        let mut acc = [unsafe { <Self as SimdPartialDot<SL,SR,SO>>::zero_acc(self) };COLS];
 
         let ref_l = l.as_ref();
         let ref_r = r.as_ref();
@@ -2469,7 +2469,7 @@ impl<SL, SR, SO,BE> SimdOuterProduct<SL,SR,SO> for BE
     where BE: Backend +
               SimdScalarMulVectorInto<SL,SR,SO>,
           SL: Copy {
-    #[target_feature(enable = "avx2")]
+    #[inline(always)]
     unsafe fn outer_product<'a, const N: usize, const M: usize>(&self, l: VectorView<'a, SL, N>,
                                                          r: VectorView<'a, SR, M>,
                                                          o: MatrixMutView<'a, SO, N, M>) {
@@ -2550,7 +2550,7 @@ impl<SL,SR,SO,BE> SimdMatMulKernel<SL,SR,SO> for BE
         j:usize,
         acc:&mut MatrixMutView<'a,SO,N,M>
     ) {
-        let mut acc_tile = [[<Self as SimdPartialDot<SL,SR,SO>>::zero_acc(self);COLS];ROWS];
+        let mut acc_tile = [[unsafe { <Self as SimdPartialDot<SL,SR,SO>>::zero_acc(self) };COLS];ROWS];
 
         let ref_l = l.as_ref();
         let ref_r = r.as_ref();

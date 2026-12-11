@@ -138,13 +138,13 @@ impl AsMut<[MaybeUninit<u8>]> for AlignedAvx2Buffer {
 impl SimdRegBuf for Avx2 {
     type Buffer = AlignedAvx2Buffer;
 
-    fn uninit() -> Self::Buffer {
+    unsafe fn uninit() -> Self::Buffer {
         let buf: [MaybeUninit<u8>; BS] = unsafe { MaybeUninit::<[MaybeUninit<u8>; BS]>::uninit().assume_init() };
 
         AlignedAvx2Buffer(buf)
     }
 
-    fn initialized<T>(input: &[T], rem: usize) -> Self::Buffer {
+    unsafe fn initialized<T>(input: &[T], rem: usize) -> Self::Buffer {
         let mut buf: [MaybeUninit<u8>; BS] = unsafe { MaybeUninit::<[MaybeUninit<u8>; BS]>::uninit().assume_init() };
 
         let ptr = buf.as_mut_ptr() as *mut u8;
@@ -158,7 +158,7 @@ impl SimdRegBuf for Avx2 {
     }
 }
 impl SimdLoad<i8> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const i8) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -166,7 +166,7 @@ impl SimdLoad<i8> for Avx2 {
     }
 }
 impl SimdLoad<i16> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const i16) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -174,7 +174,7 @@ impl SimdLoad<i16> for Avx2 {
     }
 }
 impl SimdLoad<i32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const i32) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -182,7 +182,7 @@ impl SimdLoad<i32> for Avx2 {
     }
 }
 impl SimdLoad<i64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const i64) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -190,7 +190,7 @@ impl SimdLoad<i64> for Avx2 {
     }
 }
 impl SimdLoad<u32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const u32) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -198,7 +198,7 @@ impl SimdLoad<u32> for Avx2 {
     }
 }
 impl SimdLoad<u64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const u64) -> Self::Reg {
         unsafe {
             _mm256_loadu_si256(ptr as *const __m256i)
@@ -206,7 +206,7 @@ impl SimdLoad<u64> for Avx2 {
     }
 }
 impl SimdLoad<f32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const f32) -> Self::Reg {
         unsafe {
             _mm256_loadu_ps(ptr)
@@ -214,7 +214,7 @@ impl SimdLoad<f32> for Avx2 {
     }
 }
 impl SimdLoad<f64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load(&self, ptr: *const f64) -> Self::Reg {
         unsafe {
             _mm256_loadu_pd(ptr)
@@ -222,7 +222,7 @@ impl SimdLoad<f64> for Avx2 {
     }
 }
 impl SimdLoadAligned<i8> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const i8) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -230,7 +230,7 @@ impl SimdLoadAligned<i8> for Avx2 {
     }
 }
 impl SimdLoadAligned<i16> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const i16) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -238,7 +238,7 @@ impl SimdLoadAligned<i16> for Avx2 {
     }
 }
 impl SimdLoadAligned<i32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const i32) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -246,7 +246,7 @@ impl SimdLoadAligned<i32> for Avx2 {
     }
 }
 impl SimdLoadAligned<i64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const i64) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -254,7 +254,7 @@ impl SimdLoadAligned<i64> for Avx2 {
     }
 }
 impl SimdLoadAligned<u32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const u32) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -262,7 +262,7 @@ impl SimdLoadAligned<u32> for Avx2 {
     }
 }
 impl SimdLoadAligned<u64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const u64) -> Self::Reg {
         unsafe {
             _mm256_load_si256(ptr as *const __m256i)
@@ -270,7 +270,7 @@ impl SimdLoadAligned<u64> for Avx2 {
     }
 }
 impl SimdLoadAligned<f32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const f32) -> Self::Reg {
         unsafe {
             _mm256_load_ps(ptr)
@@ -278,7 +278,7 @@ impl SimdLoadAligned<f32> for Avx2 {
     }
 }
 impl SimdLoadAligned<f64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn load_aligned(&self, ptr: *const f64) -> Self::Reg {
         unsafe {
             _mm256_load_pd(ptr)
@@ -286,7 +286,7 @@ impl SimdLoadAligned<f64> for Avx2 {
     }
 }
 impl SimdStore<i8> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store(&self, ptr: *mut i8, a: Self::Reg) {
         unsafe {
             _mm256_storeu_si256(ptr as *mut __m256i, a);
@@ -294,7 +294,7 @@ impl SimdStore<i8> for Avx2 {
     }
 }
 impl SimdStore<i16> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store(&self, ptr: *mut i16, a: Self::Reg) {
         unsafe {
             _mm256_storeu_si256(ptr as *mut __m256i, a);
@@ -302,7 +302,7 @@ impl SimdStore<i16> for Avx2 {
     }
 }
 impl SimdStore<i32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store(&self, ptr: *mut i32, a: Self::Reg) {
         unsafe {
             _mm256_storeu_si256(ptr as *mut __m256i, a);
@@ -310,7 +310,7 @@ impl SimdStore<i32> for Avx2 {
     }
 }
 impl SimdStore<f32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store(&self, ptr: *mut f32, a: Self::Reg) {
         unsafe {
             _mm256_storeu_ps(ptr, a);
@@ -318,7 +318,7 @@ impl SimdStore<f32> for Avx2 {
     }
 }
 impl SimdStore<f64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store(&self, ptr: *mut f64, a: Self::Reg) {
         unsafe {
             _mm256_storeu_pd(ptr, a);
@@ -326,7 +326,7 @@ impl SimdStore<f64> for Avx2 {
     }
 }
 impl SimdStoreAligned<i8> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store_aligned(&self, ptr: *mut i8, a: Self::Reg) {
         unsafe {
             _mm256_store_si256(ptr as *mut __m256i, a);
@@ -334,7 +334,7 @@ impl SimdStoreAligned<i8> for Avx2 {
     }
 }
 impl SimdStoreAligned<i16> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store_aligned(&self, ptr: *mut i16, a: Self::Reg) {
         unsafe {
             _mm256_store_si256(ptr as *mut __m256i, a);
@@ -342,7 +342,7 @@ impl SimdStoreAligned<i16> for Avx2 {
     }
 }
 impl SimdStoreAligned<i32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store_aligned(&self, ptr: *mut i32, a: Self::Reg) {
         unsafe {
             _mm256_store_si256(ptr as *mut __m256i, a);
@@ -350,7 +350,7 @@ impl SimdStoreAligned<i32> for Avx2 {
     }
 }
 impl SimdStoreAligned<f32> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store_aligned(&self, ptr: *mut f32, a: Self::Reg) {
         unsafe {
             _mm256_store_ps(ptr, a);
@@ -358,7 +358,7 @@ impl SimdStoreAligned<f32> for Avx2 {
     }
 }
 impl SimdStoreAligned<f64> for Avx2 {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn store_aligned(&self, ptr: *mut f64, a: Self::Reg) {
         unsafe {
             _mm256_store_pd(ptr, a);
@@ -366,28 +366,28 @@ impl SimdStoreAligned<f64> for Avx2 {
     }
 }
 impl SimdMask<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpgt_epi8(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpgt_epi8(a,b) 
     }
 
-    #[inline(always)]
-    fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpeq_epi8(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpeq_epi8(a,b) 
     }
 
-    #[inline(always)]
-    fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_blendv_epi8(b,a,mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
+         _mm256_blendv_epi8(b,a,mask) 
     }
 
-    #[inline(always)]
-    fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_and_si256(a, mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
+         _mm256_and_si256(a, mask) 
     }
 
-    #[inline(always)]
-    fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
+    #[target_feature(enable = "avx2")]
+    unsafe fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
         let mut arr = [0u32; 8];
 
         for i in 0..8 {
@@ -400,28 +400,28 @@ impl SimdMask<i8> for Avx2 where Self: SimdReg<i8> {
     }
 }
 impl SimdMask<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpgt_epi16(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpgt_epi16(a,b) 
     }
 
-    #[inline(always)]
-    fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpeq_epi16(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpeq_epi16(a,b) 
     }
 
-    #[inline(always)]
-    fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_blendv_epi8(b,a,mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
+         _mm256_blendv_epi8(b,a,mask) 
     }
 
-    #[inline(always)]
-    fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_and_si256(a, mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
+         _mm256_and_si256(a, mask) 
     }
 
-    #[inline(always)]
-    fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
+    #[target_feature(enable = "avx2")]
+    unsafe fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
         let mut arr = [0u32; 8];
 
         for i in 0..8 {
@@ -434,28 +434,28 @@ impl SimdMask<i16> for Avx2 where Self: SimdReg<i16> {
     }
 }
 impl SimdMask<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpgt_epi32(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpgt_epi32(a,b) 
     }
 
-    #[inline(always)]
-    fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_cmpeq_epi32(a,b) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_cmpeq_epi32(a,b) 
     }
 
-    #[inline(always)]
-    fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_blendv_epi8(b,a,mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
+         _mm256_blendv_epi8(b,a,mask) 
     }
 
-    #[inline(always)]
-    fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_and_si256(a, mask) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
+         _mm256_and_si256(a, mask) 
     }
 
-    #[inline(always)]
-    fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
+    #[target_feature(enable = "avx2")]
+    unsafe fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
         let mut arr = [0u32; 8];
 
         for i in 0..8 {
@@ -468,28 +468,28 @@ impl SimdMask<i32> for Avx2 where Self: SimdReg<i32> {
     }
 }
 impl SimdMask<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_castps_si256(_mm256_cmp_ps(a,b, _CMP_GT_OQ)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_castps_si256(_mm256_cmp_ps(a,b, _CMP_GT_OQ)) 
     }
 
-    #[inline(always)]
-    fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_castps_si256(_mm256_cmp_ps(a,b, _CMP_EQ_OQ)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_castps_si256(_mm256_cmp_ps(a,b, _CMP_EQ_OQ)) 
     }
 
-    #[inline(always)]
-    fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_blendv_ps(b, a, _mm256_castsi256_ps(mask)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
+         _mm256_blendv_ps(b, a, _mm256_castsi256_ps(mask)) 
     }
 
-    #[inline(always)]
-    fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_and_ps(a,_mm256_castsi256_ps(mask)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
+         _mm256_and_ps(a,_mm256_castsi256_ps(mask)) 
     }
 
-    #[inline(always)]
-    fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
+    #[target_feature(enable = "avx2")]
+    unsafe fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
         let mut arr = [0u32; 8];
 
         for i in 0..8 {
@@ -502,28 +502,28 @@ impl SimdMask<f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdMask<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_castpd_si256(_mm256_cmp_pd(a,b, _CMP_GT_OQ)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_gt(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_castpd_si256(_mm256_cmp_pd(a,b, _CMP_GT_OQ)) 
     }
 
-    #[inline(always)]
-    fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
-        unsafe { _mm256_castpd_si256(_mm256_cmp_pd(a,b, _CMP_EQ_OQ)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn cmp_eq(&self, a:Self::Reg,b:Self::Reg) -> Self::Mask {
+         _mm256_castpd_si256(_mm256_cmp_pd(a,b, _CMP_EQ_OQ)) 
     }
 
-    #[inline(always)]
-    fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_blendv_pd(b, a, _mm256_castsi256_pd(mask)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn select(&self, mask: Self::Mask, a: Self::Reg, b: Self::Reg) -> Self::Reg {
+         _mm256_blendv_pd(b, a, _mm256_castsi256_pd(mask)) 
     }
 
-    #[inline(always)]
-    fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
-        unsafe { _mm256_and_pd(a,_mm256_castsi256_pd(mask)) }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mask_zero(&self, mask: Self::Mask, a: Self::Reg) -> Self::Reg {
+         _mm256_and_pd(a,_mm256_castsi256_pd(mask)) 
     }
 
-    #[inline(always)]
-    fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
+    #[target_feature(enable = "avx2")]
+    unsafe fn tail_mask(&self, index: usize, total: usize) -> Self::Mask {
         let mut arr = [0u32; 8];
 
         for i in 0..8 {
@@ -538,30 +538,26 @@ impl SimdMask<f64> for Avx2 where Self: SimdReg<f64> {
 impl SimdPromote<i8,i16> for Avx2 where Self: SimdReg<i8> + SimdReg<i16> {
     type Output = Regs<<Self as SimdReg<i16>>::Reg,2>;
 
-    #[inline(always)]
-    fn promotion(&self, reg: <Self as SimdReg<i8>>::Reg) -> <Self as SimdPromote<i8,i16>>::Output {
-        unsafe {
-            let lo = _mm256_castsi256_si128(reg);
-            let hi = _mm256_extracti128_si256(reg,1);
+    #[target_feature(enable = "avx2")]
+    unsafe fn promotion(&self, reg: <Self as SimdReg<i8>>::Reg) -> <Self as SimdPromote<i8,i16>>::Output {
+        let lo = _mm256_castsi256_si128(reg);
+        let hi = _mm256_extracti128_si256(reg,1);
 
-            Regs::new([_mm256_cvtepi8_epi16(lo),_mm256_cvtepi8_epi16(hi)])
-        }
+        Regs::new([_mm256_cvtepi8_epi16(lo),_mm256_cvtepi8_epi16(hi)])
     }
 }
 impl SimdPromote<i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
     type Output = Regs<<Self as SimdReg<i32>>::Reg,2>;
 
-    #[inline(always)]
-    fn promotion(&self, reg: <Self as SimdReg<i16>>::Reg) -> <Self as SimdPromote<i16,i32>>::Output {
-        unsafe {
-            let lo = _mm256_castsi256_si128(reg);
-            let hi = _mm256_extracti128_si256(reg,1);
+    #[target_feature(enable = "avx2")]
+    unsafe fn promotion(&self, reg: <Self as SimdReg<i16>>::Reg) -> <Self as SimdPromote<i16,i32>>::Output {
+        let lo = _mm256_castsi256_si128(reg);
+        let hi = _mm256_extracti128_si256(reg,1);
 
-            let lo32 = _mm256_cvtepi16_epi32(lo);
-            let hi32 = _mm256_cvtepi16_epi32(hi);
+        let lo32 = _mm256_cvtepi16_epi32(lo);
+        let hi32 = _mm256_cvtepi16_epi32(hi);
 
-            Regs::new([lo32,hi32])
-        }
+        Regs::new([lo32,hi32])
     }
 }
 impl SimdPromote<i8,i32> for Avx2
@@ -572,14 +568,14 @@ impl SimdPromote<i8,i32> for Avx2
                 SimdPromote<i16,i32> {
     type Output = Regs<<Self as SimdReg<i32>>::Reg,4>;
 
-    #[inline(always)]
-    fn promotion(&self, reg: <Self as SimdReg<i8>>::Reg) -> <Self as SimdPromote<i8,i32>>::Output {
-        let regs = <Self as SimdPromote<i8,i16>>::promotion(self, reg);
+    #[target_feature(enable = "avx2")]
+    unsafe fn promotion(&self, reg: <Self as SimdReg<i8>>::Reg) -> <Self as SimdPromote<i8,i32>>::Output {
+        let regs = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self, reg) };
 
         let &[lo,hi] = regs.as_ref();
 
-        let lo32 = <Self as SimdPromote<i16,i32>>::promotion(self, lo);
-        let hi32 = <Self as SimdPromote<i16,i32>>::promotion(self, hi);
+        let lo32 = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self, lo) };
+        let hi32 = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self, hi) };
 
         let &[lo_lo,lo_hi] = lo32.as_ref();
         let &[hi_lo,hi_hi] = hi32.as_ref();
@@ -590,24 +586,20 @@ impl SimdPromote<i8,i32> for Avx2
 impl SimdDemote<i32,i16> for Avx2 where Self: SimdReg<i32> + SimdReg<i16> {
     type Input = Regs<<Self as SimdReg<i32>>::Reg,2>;
 
-    #[inline(always)]
-    fn demotion(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,2>) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            let &[lo32,hi32] = reg.as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn demotion(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,2>) -> <Self as SimdReg<i16>>::Reg {
+        let &[lo32,hi32] = reg.as_ref();
 
-            _mm256_permute4x64_epi64(_mm256_packs_epi32(lo32, hi32),mm_shuffle(3,1,2,0))
-        }
+        _mm256_permute4x64_epi64(_mm256_packs_epi32(lo32, hi32),mm_shuffle(3,1,2,0))
     }
 }
 impl SimdDemote<i16,i8> for Avx2 where Self: SimdReg<i16> + SimdReg<i8> {
     type Input = Regs<<Self as SimdReg<i16>>::Reg,2>;
-    #[inline(always)]
-    fn demotion(&self, reg: Regs<<Self as SimdReg<i16>>::Reg,2>) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            let &[lo_16,hi_16] = reg.as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn demotion(&self, reg: Regs<<Self as SimdReg<i16>>::Reg,2>) -> <Self as SimdReg<i8>>::Reg {
+        let &[lo_16,hi_16] = reg.as_ref();
 
-            _mm256_permute4x64_epi64(_mm256_packs_epi16(lo_16, hi_16),mm_shuffle(3,1,2,0))
-        }
+        _mm256_permute4x64_epi64(_mm256_packs_epi16(lo_16, hi_16),mm_shuffle(3,1,2,0))
     }
 }
 impl SimdDemote<i32,i8> for Avx2
@@ -618,65 +610,59 @@ impl SimdDemote<i32,i8> for Avx2
                 SimdDemote<i16,i8> {
     type Input = Regs<<Self as SimdReg<i32>>::Reg,4>;
 
-    #[inline(always)]
-    fn demotion(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,4>) -> <Self as SimdReg<i8>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn demotion(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,4>) -> <Self as SimdReg<i8>>::Reg {
         let &[lo_lo,lo_hi,hi_lo,hi_hi] = reg.as_ref();
 
         let lo = Regs::new([lo_lo,lo_hi]);
         let hi = Regs::new([hi_lo,hi_hi]);
 
-        let lo_16 = <Self as SimdDemote<i32,i16>>::demotion(self,lo);
-        let hi_16 = <Self as SimdDemote<i32,i16>>::demotion(self,hi);
+        let lo_16 = unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,lo) };
+        let hi_16 = unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,hi) };
 
-        <Self as SimdDemote<i16,i8>>::demotion(self,Regs::new([lo_16,hi_16]))
+        unsafe { <Self as SimdDemote<i16,i8>>::demotion(self,Regs::new([lo_16,hi_16])) }
     }
 }
 impl SimdConvert<i16,f32> for Avx2 where Self: SimdReg<i16> + SimdReg<f32> {
     type Input = Regs<<Self as SimdReg<i16>>::Reg,1>;
     type Output = Regs<<Self as SimdReg<f32>>::Reg,2>;
 
-    #[inline(always)]
-    fn convert(&self, reg: Regs<<Self as SimdReg<i16>>::Reg,1>) -> <Self as SimdConvert<i16,f32>>::Output {
-        unsafe {
-            let &[reg] = reg.as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn convert(&self, reg: Regs<<Self as SimdReg<i16>>::Reg,1>) -> <Self as SimdConvert<i16,f32>>::Output {
+        let &[reg] = reg.as_ref();
 
-            let lo_i16 = _mm256_castsi256_si128(reg);
-            let hi_i16 = _mm256_extracti128_si256(reg, 1);
+        let lo_i16 = _mm256_castsi256_si128(reg);
+        let hi_i16 = _mm256_extracti128_si256(reg, 1);
 
-            let lo_i32 = _mm256_cvtepi16_epi32(lo_i16);
-            let hi_i32 = _mm256_cvtepi16_epi32(hi_i16);
+        let lo_i32 = _mm256_cvtepi16_epi32(lo_i16);
+        let hi_i32 = _mm256_cvtepi16_epi32(hi_i16);
 
-            let lo_f32 = _mm256_cvtepi32_ps(lo_i32);
-            let hi_f32 = _mm256_cvtepi32_ps(hi_i32);
+        let lo_f32 = _mm256_cvtepi32_ps(lo_i32);
+        let hi_f32 = _mm256_cvtepi32_ps(hi_i32);
 
-            Regs::new([lo_f32,hi_f32])
-        }
+        Regs::new([lo_f32,hi_f32])
     }
 }
 impl SimdConvert<i32,f32> for Avx2 where Self: SimdReg<i32> + SimdReg<f32> {
     type Input = Regs<<Self as SimdReg<i32>>::Reg,1>;
     type Output = Regs<<Self as SimdReg<f32>>::Reg,1>;
 
-    #[inline(always)]
-    fn convert(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,1>) -> <Self as SimdConvert<i32,f32>>::Output {
-        unsafe {
-            let &[reg] = reg.as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn convert(&self, reg: Regs<<Self as SimdReg<i32>>::Reg,1>) -> <Self as SimdConvert<i32,f32>>::Output {
+        let &[reg] = reg.as_ref();
 
-            Regs::new([_mm256_cvtepi32_ps(reg)])
-        }
+        Regs::new([_mm256_cvtepi32_ps(reg)])
     }
 }
 impl SimdConvert<f32,i32> for Avx2 where Self: SimdReg<i32> + SimdReg<f32> {
     type Input = Regs<<Self as SimdReg<f32>>::Reg,1>;
     type Output = Regs<<Self as SimdReg<i32>>::Reg,1>;
 
-    #[inline(always)]
-    fn convert(&self, reg: Regs<<Self as SimdReg<f32>>::Reg,1>) -> <Self as SimdConvert<f32,i32>>::Output {
-        unsafe {
-            let &[reg] = reg.as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn convert(&self, reg: Regs<<Self as SimdReg<f32>>::Reg,1>) -> <Self as SimdConvert<f32,i32>>::Output {
+        let &[reg] = reg.as_ref();
 
-            Regs::new([_mm256_cvtps_epi32(reg)])
-        }
+        Regs::new([_mm256_cvtps_epi32(reg)])
     }
 }
 impl SimdConvert<i8,f32> for Avx2
@@ -690,20 +676,20 @@ impl SimdConvert<i8,f32> for Avx2
     type Input = Regs<<Self as SimdReg<i8>>::Reg,1>;
     type Output = Regs<<Self as SimdReg<f32>>::Reg,4>;
 
-    #[inline(always)]
-    fn convert(&self, reg: Regs<<Self as SimdReg<i8>>::Reg,1>) -> <Self as SimdConvert<i8,f32>>::Output {
+    #[target_feature(enable = "avx2")]
+    unsafe fn convert(&self, reg: Regs<<Self as SimdReg<i8>>::Reg,1>) -> <Self as SimdConvert<i8,f32>>::Output {
         let &[reg] = reg.as_ref();
 
-        let &[lo16,hi16] = <Self as SimdPromote<i8,i16>>::promotion(self,reg).as_ref();
+        let &[lo16,hi16] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,reg) }.as_ref();
 
-        let &[lo_lo_i32,lo_hi_i32] = <Self as SimdPromote<i16,i32>>::promotion(self,lo16).as_ref();
-        let &[hi_lo_i32,hi_hi_i32] = <Self as SimdPromote<i16,i32>>::promotion(self,hi16).as_ref();
+        let &[lo_lo_i32,lo_hi_i32] = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self,lo16) }.as_ref();
+        let &[hi_lo_i32,hi_hi_i32] = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self,hi16) }.as_ref();
 
         Regs::new([
-            <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([lo_lo_i32])).as_ref()[0],
-            <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([lo_hi_i32])).as_ref()[0],
-            <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([hi_lo_i32])).as_ref()[0],
-            <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([hi_hi_i32])).as_ref()[0],
+            unsafe { <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([lo_lo_i32])) }.as_ref()[0],
+            unsafe { <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([lo_hi_i32])) }.as_ref()[0],
+            unsafe { <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([hi_lo_i32])) }.as_ref()[0],
+            unsafe { <Self as SimdConvert<i32,f32>>::convert(self,Regs::new([hi_hi_i32])) }.as_ref()[0],
         ])
     }
 }
@@ -718,19 +704,19 @@ impl SimdConvert<f32,i8> for Avx2
     type Input = Regs<<Self as SimdReg<f32>>::Reg,4>;
     type Output = Regs<<Self as SimdReg<i8>>::Reg,1>;
 
-    #[inline(always)]
-    fn convert(&self, reg: Regs<<Self as SimdReg<f32>>::Reg,4>) -> <Self as SimdConvert<f32,i8>>::Output {
+    #[target_feature(enable = "avx2")]
+    unsafe fn convert(&self, reg: Regs<<Self as SimdReg<f32>>::Reg,4>) -> <Self as SimdConvert<f32,i8>>::Output {
         let &[lo_lo_f32,lo_hi_f32,hi_lo_f32,hi_hi_f32] = reg.as_ref();
 
-        let &[lo_lo_i32] = <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([lo_lo_f32])).as_ref();
-        let &[lo_hi_i32] = <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([lo_hi_f32])).as_ref();
-        let &[hi_lo_i32] = <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([hi_lo_f32])).as_ref();
-        let &[hi_hi_i32] = <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([hi_hi_f32])).as_ref();
+        let &[lo_lo_i32] = unsafe { <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([lo_lo_f32])) }.as_ref();
+        let &[lo_hi_i32] = unsafe { <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([lo_hi_f32])) }.as_ref();
+        let &[hi_lo_i32] = unsafe { <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([hi_lo_f32])) }.as_ref();
+        let &[hi_hi_i32] = unsafe { <Self as SimdConvert<f32,i32>>::convert(self,Regs::new([hi_hi_f32])) }.as_ref();
 
-        let lo_i16 = <Self as SimdDemote<i32,i16>>::demotion(self,Regs::new([lo_lo_i32,lo_hi_i32]));
-        let hi_i16 = <Self as SimdDemote<i32,i16>>::demotion(self,Regs::new([hi_lo_i32,hi_hi_i32]));
+        let lo_i16 = unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,Regs::new([lo_lo_i32,lo_hi_i32])) };
+        let hi_i16 = unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,Regs::new([hi_lo_i32,hi_hi_i32])) };
 
-        Regs::new([<Self as SimdDemote<i16,i8>>::demotion(self,Regs::new([lo_i16,hi_i16]))])
+        Regs::new([unsafe { <Self as SimdDemote<i16,i8>>::demotion(self,Regs::new([lo_i16,hi_i16])) }])
     }
 }
 impl SimdAdd<i8,i8,i8> for Avx2 where Self: SimdReg<i8> {
@@ -797,7 +783,7 @@ impl SimdAdd<i16,i8,i16> for Avx2
         let &[la,lb] = l.as_ref();
 
         let &[r] = r.as_ref();
-        let &[ra,rb] = <Self as SimdPromote<i8,i16>>::promotion(self,r).as_ref();
+        let &[ra,rb] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,r) }.as_ref();
 
         unsafe {
             Regs::new([
@@ -822,7 +808,7 @@ impl SimdAdd<i32,i16,i32> for Avx2
         let &[la,lb] = l.as_ref();
 
         let &[r] = r.as_ref();
-        let &[ra,rb] = <Self as SimdPromote<i16,i32>>::promotion(self,r).as_ref();
+        let &[ra,rb] = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self,r) }.as_ref();
 
         unsafe {
             Regs::new([
@@ -833,61 +819,46 @@ impl SimdAdd<i32,i16,i32> for Avx2
     }
 }
 impl SimdSub<i8,i8,i8> for Avx2 where Self: SimdReg<i8> {
-
-    #[inline(always)]
-    fn sub(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            _mm256_sub_epi8(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
+        _mm256_sub_epi8(l, r)
     }
 }
 impl SimdSub<i16,i16,i16> for Avx2 where Self: SimdReg<i16> {
-
-    #[inline(always)]
-    fn sub(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            _mm256_sub_epi16(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
+        _mm256_sub_epi16(l, r)
     }
 }
 impl SimdSub<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
-
-    #[inline(always)]
-    fn sub(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_sub_epi32(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_sub_epi32(l, r)
     }
 }
 impl SimdSub<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
-
-    #[inline(always)]
-    fn sub(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
-        unsafe {
-            _mm256_sub_ps(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+        _mm256_sub_ps(l, r)
     }
 }
 impl SimdSub<f64,f64,f64> for Avx2 where Self: SimdReg<f64> {
-
-    #[inline(always)]
-    fn sub(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
-        unsafe {
-            _mm256_sub_pd(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+        _mm256_sub_pd(l, r)
     }
 }
 impl SimdMul<i8,i8,i32> for Avx2 where Self: SimdReg<i8> + SimdReg<i32> {
     type Output = Regs<<Self as SimdReg<i32>>::Reg,4>;
 
-    #[inline(always)]
-    fn mul(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg)
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg)
         -> Regs<<Self as SimdReg<i32>>::Reg,4> {
-        let &[lo,hi] = <Self as SimdPromote<i8,i16>>::promotion(self,l).as_ref();
-        let &[lo_r,hi_r] = <Self as SimdPromote<i8,i16>>::promotion(self,r).as_ref();
+        let &[lo,hi] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,l) }.as_ref();
+        let &[lo_r,hi_r] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,r) }.as_ref();
 
-        let &[lo32_lo,lo32_hi] = <Self as SimdMul<i16,i16,i32>>::mul(self,lo,lo_r).as_ref();
-        let &[hi32_lo,hi32_hi] = <Self as SimdMul<i16,i16,i32>>::mul(self,hi,hi_r).as_ref();
+        let &[lo32_lo,lo32_hi] = unsafe { <Self as SimdMul<i16,i16,i32>>::mul(self,lo,lo_r) }.as_ref();
+        let &[hi32_lo,hi32_hi] = unsafe { <Self as SimdMul<i16,i16,i32>>::mul(self,hi,hi_r) }.as_ref();
 
         Regs::new([lo32_lo,lo32_hi,hi32_lo,hi32_hi])
     }
@@ -895,8 +866,8 @@ impl SimdMul<i8,i8,i32> for Avx2 where Self: SimdReg<i8> + SimdReg<i32> {
 impl SimdMul<i16,i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
     type Output = Regs<<Self as SimdReg<i32>>::Reg,2>;
 
-    #[inline(always)]
-    fn mul(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg)
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg)
         -> Regs<<Self as SimdReg<i32>>::Reg,2> {
         unsafe {
             let prod16 = _mm256_mullo_epi16(l, r);
@@ -908,76 +879,55 @@ impl SimdMul<i16,i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
 impl SimdMul<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
     type Output = Regs<<Self as SimdReg<i32>>::Reg,1>;
 
-    #[inline(always)]
-    fn mul(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> Regs<<Self as SimdReg<i32>>::Reg,1> {
-        unsafe {
-            Regs::new([_mm256_mullo_epi32(l, r)])
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> Regs<<Self as SimdReg<i32>>::Reg,1> {
+        Regs::new([_mm256_mullo_epi32(l, r)])
     }
 }
 impl SimdMul<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
     type Output = Regs<<Self as SimdReg<f32>>::Reg,1>;
 
-    #[inline(always)]
-    fn mul(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> Regs<<Self as SimdReg<f32>>::Reg,1> {
-        unsafe {
-            Regs::new([_mm256_mul_ps(l, r)])
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> Regs<<Self as SimdReg<f32>>::Reg,1> {
+        Regs::new([_mm256_mul_ps(l, r)])
     }
 }
 impl SimdMul<f64,f64,f64> for Avx2 where Self: SimdReg<f64> {
     type Output = Regs<<Self as SimdReg<f64>>::Reg,1>;
 
-    #[inline(always)]
-    fn mul(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> Regs<<Self as SimdReg<f64>>::Reg,1> {
-        unsafe {
-            Regs::new([_mm256_mul_pd(l, r)])
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> Regs<<Self as SimdReg<f64>>::Reg,1> {
+        Regs::new([_mm256_mul_pd(l, r)])
     }
 }
 impl SimdSplat<i8> for Avx2 where Self: SimdReg<i8> {
-
-    #[inline(always)]
-    fn splat(&self, v: i8) -> Self::Reg {
-        unsafe {
-            _mm256_set1_epi8(v)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn splat(&self, v: i8) -> Self::Reg {
+        _mm256_set1_epi8(v)
     }
 }
 impl SimdSplat<i16> for Avx2 where Self: SimdReg<i16> {
-
-    #[inline(always)]
-    fn splat(&self, v: i16) -> Self::Reg {
-        unsafe {
-            _mm256_set1_epi16(v)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn splat(&self, v: i16) -> Self::Reg {
+        _mm256_set1_epi16(v)
     }
 }
 impl SimdSplat<i32> for Avx2 where Self: SimdReg<i32> {
-
-    #[inline(always)]
-    fn splat(&self, v: i32) -> Self::Reg {
-        unsafe {
-            _mm256_set1_epi32(v)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn splat(&self, v: i32) -> Self::Reg {
+        _mm256_set1_epi32(v)
     }
 }
 impl SimdSplat<f32> for Avx2 where Self: SimdReg<f32> {
-
-    #[inline(always)]
-    fn splat(&self, v: f32) -> Self::Reg {
-        unsafe {
-            _mm256_set1_ps(v)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn splat(&self, v: f32) -> Self::Reg {
+        _mm256_set1_ps(v)
     }
 }
 impl SimdSplat<f64> for Avx2 where Self: SimdReg<f64> {
-
-    #[inline(always)]
-    fn splat(&self, v: f64) -> Self::Reg {
-        unsafe {
-            _mm256_set1_pd(v)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn splat(&self, v: f64) -> Self::Reg {
+        _mm256_set1_pd(v)
     }
 }
 impl<SL,SR,SO> SimdScalarMul<SL,SR,SO> for Avx2
@@ -987,75 +937,57 @@ impl<SL,SR,SO> SimdScalarMul<SL,SR,SO> for Avx2
                 SimdSplat<SL> +
                 SimdMul<SL,SR,SO> {
 
-    #[inline(always)]
-    fn scalarmul(&self, l: SL, r: <Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output {
-        let splat = <Self as SimdSplat<SL>>::splat(self,l);
-        <Self as SimdMul<SL,SR,SO>>::mul(self,splat,r)
+    #[target_feature(enable = "avx2")]
+    unsafe fn scalarmul(&self, l: SL, r: <Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output {
+        let splat = unsafe { <Self as SimdSplat<SL>>::splat(self,l) };
+        unsafe { <Self as SimdMul<SL,SR,SO>>::mul(self,splat,r) }
     }
 }
 impl SimdReinterpret<f32,i32> for Avx2 where Self: SimdReg<i32> {
-
-    #[inline(always)]
-    fn reinterpret(&self, reg: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_castps_si256(reg)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn reinterpret(&self, reg: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_castps_si256(reg)
     }
 }
 impl SimdReinterpret<f64,i64> for Avx2 where Self: SimdReg<i64> {
-
-    #[inline(always)]
-    fn reinterpret(&self, reg: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<i64>>::Reg {
-        unsafe {
-            _mm256_castpd_si256(reg)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn reinterpret(&self, reg: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<i64>>::Reg {
+        _mm256_castpd_si256(reg)
     }
 }
 impl SimdReinterpret<i32,f32> for Avx2 where Self: SimdReg<f32> {
-
-    #[inline(always)]
-    fn reinterpret(&self, reg: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
-        unsafe {
-            _mm256_castsi256_ps(reg)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn reinterpret(&self, reg: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+        _mm256_castsi256_ps(reg)
     }
 }
 impl SimdReinterpret<i64,f64> for Avx2 where Self: SimdReg<f64> {
-
-    #[inline(always)]
-    fn reinterpret(&self, reg: <Self as SimdReg<i64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
-        unsafe {
-            _mm256_castsi256_pd(reg)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn reinterpret(&self, reg: <Self as SimdReg<i64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+        _mm256_castsi256_pd(reg)
     }
 }
 impl SimdBitAnd<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn bitand(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            _mm256_and_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
+        _mm256_and_si256(l, r)
     }
 }
 impl SimdBitAnd<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn bitand(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            _mm256_and_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
+        _mm256_and_si256(l, r)
     }
 }
 impl SimdBitAnd<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn bitand(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_and_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_and_si256(l, r)
     }
 }
 impl SimdBitAnd<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn bitand(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,l);
             let lcr = _mm256_and_si256(lr, r);
@@ -1065,8 +997,8 @@ impl SimdBitAnd<f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdBitAnd<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn bitand(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitAnd>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,l);
             let lcr = _mm256_and_si256(lr, r);
@@ -1076,32 +1008,26 @@ impl SimdBitAnd<f64> for Avx2 where Self: SimdReg<f64> {
     }
 }
 impl SimdBitOr<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn bitor(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            _mm256_or_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitor(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
+        _mm256_or_si256(l, r)
     }
 }
 impl SimdBitOr<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn bitor(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            _mm256_or_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitor(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
+        _mm256_or_si256(l, r)
     }
 }
 impl SimdBitOr<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn bitor(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_or_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitor(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_or_si256(l, r)
     }
 }
 impl SimdBitOr<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn bitor(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitor(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,l);
             let lcr = _mm256_or_si256(lr, r);
@@ -1111,8 +1037,8 @@ impl SimdBitOr<f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdBitOr<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn bitor(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitor(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitOr>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,l);
             let lcr = _mm256_or_si256(lr, r);
@@ -1122,32 +1048,26 @@ impl SimdBitOr<f64> for Avx2 where Self: SimdReg<f64> {
     }
 }
 impl SimdBitXor<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn bitxor(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            _mm256_xor_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<<i8 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i8>>::Reg {
+        _mm256_xor_si256(l, r)
     }
 }
 impl SimdBitXor<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn bitxor(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            _mm256_xor_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<<i16 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i16>>::Reg {
+        _mm256_xor_si256(l, r)
     }
 }
 impl SimdBitXor<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn bitxor(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_xor_si256(l, r)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<<i32 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_xor_si256(l, r)
     }
 }
 impl SimdBitXor<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn bitxor(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<<f32 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,l);
             let lcr = _mm256_xor_si256(lr, r);
@@ -1157,8 +1077,8 @@ impl SimdBitXor<f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdBitXor<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn bitxor(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<<f64 as BitsBitXor>::Bits>>::Reg) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let lr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,l);
             let lcr = _mm256_xor_si256(lr, r);
@@ -1168,35 +1088,29 @@ impl SimdBitXor<f64> for Avx2 where Self: SimdReg<f64> {
     }
 }
 impl SimdBitNot<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn bitnot(&self, v: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            let mask = _mm256_set1_epi32(-1);
-            _mm256_andnot_si256(v, mask)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitnot(&self, v: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
+        let mask = _mm256_set1_epi32(-1);
+        _mm256_andnot_si256(v, mask)
     }
 }
 impl SimdBitNot<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn bitnot(&self, v: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            let mask = _mm256_set1_epi32(-1);
-            _mm256_andnot_si256(v, mask)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitnot(&self, v: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
+        let mask = _mm256_set1_epi32(-1);
+        _mm256_andnot_si256(v, mask)
     }
 }
 impl SimdBitNot<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn bitnot(&self, v: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            let mask = _mm256_set1_epi32(-1);
-            _mm256_andnot_si256(v, mask)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitnot(&self, v: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        let mask = _mm256_set1_epi32(-1);
+        _mm256_andnot_si256(v, mask)
     }
 }
 impl SimdBitNot<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn bitnot(&self, v: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitnot(&self, v: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,v);
             let mask = _mm256_set1_epi32(-1);
@@ -1207,8 +1121,8 @@ impl SimdBitNot<f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdBitNot<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn bitnot(&self, v: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitnot(&self, v: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,v);
             let mask = _mm256_set1_epi32(-1);
@@ -1219,84 +1133,67 @@ impl SimdBitNot<f64> for Avx2 where Self: SimdReg<f64> {
     }
 }
 impl SimdShiftWidth<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn shift_width(&self, w: usize) -> <Self as SimdReg<i8>>::ShiftWidth {
-        unsafe {
-            _mm256_set1_epi32(w as i32)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shift_width(&self, w: usize) -> <Self as SimdReg<i8>>::ShiftWidth {
+        _mm256_set1_epi32(w as i32)
     }
 }
 impl SimdShiftWidth<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn shift_width(&self, w: usize) -> <Self as SimdReg<i16>>::ShiftWidth {
-        unsafe {
-            _mm256_set1_epi32(w as i32)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shift_width(&self, w: usize) -> <Self as SimdReg<i16>>::ShiftWidth {
+        _mm256_set1_epi32(w as i32)
     }
 }
 impl SimdShiftWidth<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn shift_width(&self, w: usize) -> <Self as SimdReg<i32>>::ShiftWidth {
-        unsafe {
-            _mm256_set1_epi32(w as i32)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shift_width(&self, w: usize) -> <Self as SimdReg<i32>>::ShiftWidth {
+        _mm256_set1_epi32(w as i32)
     }
 }
 impl SimdShiftWidth<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn shift_width(&self, w: usize) -> <Self as SimdReg<f32>>::ShiftWidth {
-        unsafe {
-            _mm256_set1_epi32(w as i32)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shift_width(&self, w: usize) -> <Self as SimdReg<f32>>::ShiftWidth {
+        _mm256_set1_epi32(w as i32)
     }
 }
 impl SimdShiftWidth<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn shift_width(&self, w: usize) -> <Self as SimdReg<f64>>::ShiftWidth {
-        unsafe {
-            _mm256_set1_epi64x(w as i64)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shift_width(&self, w: usize) -> <Self as SimdReg<f64>>::ShiftWidth {
+        _mm256_set1_epi64x(w as i64)
     }
 }
 impl SimdShl<i16> for Avx2 where Self: SimdReg<i16> {
 
-    #[inline(always)]
-    fn shl(&self, v: <Self as SimdReg<i16>>::Reg, w: <Self as SimdReg<i16>>::ShiftWidth) -> <Self as SimdReg<i16>>::Reg {
-        let &[lo,hi] = <Self as SimdPromote<i16,i32>>::promotion(self,v).as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn shl(&self, v: <Self as SimdReg<i16>>::Reg, w: <Self as SimdReg<i16>>::ShiftWidth) -> <Self as SimdReg<i16>>::Reg {
+        let &[lo,hi] = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self,v) }.as_ref();
 
         let regs = Regs::new([
-                                 <Self as SimdShl<i32>>::shl(self,lo,w),
-                                 <Self as SimdShl<i32>>::shl(self,hi,w)
+                                 unsafe { <Self as SimdShl<i32>>::shl(self,lo,w) },
+                                 unsafe { <Self as SimdShl<i32>>::shl(self,hi,w) }
                              ]);
 
-        <Self as SimdDemote<i32,i16>>::demotion(self,regs)
+        unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,regs) }
     }
 }
 impl SimdShl<i32> for Avx2 where Self: SimdReg<i32> {
-
-    #[inline(always)]
-    fn shl(&self, v: <Self as SimdReg<i32>>::Reg, w: <Self as SimdReg<i32>>::ShiftWidth) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_sllv_epi32(v, w)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shl(&self, v: <Self as SimdReg<i32>>::Reg, w: <Self as SimdReg<i32>>::ShiftWidth) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_sllv_epi32(v, w)
     }
 }
 impl SimdShl<i64> for Avx2 where Self: SimdReg<i64> {
-
-    #[inline(always)]
-    fn shl(&self, v: <Self as SimdReg<i64>>::Reg, w: <Self as SimdReg<i64>>::ShiftWidth) -> <Self as SimdReg<i64>>::Reg {
-        unsafe {
-            _mm256_sllv_epi64(v, w)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shl(&self, v: <Self as SimdReg<i64>>::Reg, w: <Self as SimdReg<i64>>::ShiftWidth) -> <Self as SimdReg<i64>>::Reg {
+        _mm256_sllv_epi64(v, w)
     }
 }
 impl SimdShl<f32> for Avx2
     where Self: SimdReg<f32> +
                 SimdReinterpret<i32,f32> +
                 SimdReinterpret<i32,f32> {
-
-    #[inline(always)]
-    fn shl(&self, v: <Self as SimdReg<f32>>::Reg, w: <Self as SimdReg<f32>>::ShiftWidth) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn shl(&self, v: <Self as SimdReg<f32>>::Reg, w: <Self as SimdReg<f32>>::ShiftWidth) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,v);
             let rr = _mm256_sllv_epi32(vr, w);
@@ -1306,9 +1203,8 @@ impl SimdShl<f32> for Avx2
     }
 }
 impl SimdShl<f64> for Avx2 where Self: SimdReg<f64> {
-
-    #[inline(always)]
-    fn shl(&self, v: <Self as SimdReg<f64>>::Reg, w: <Self as SimdReg<f64>>::ShiftWidth) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn shl(&self, v: <Self as SimdReg<f64>>::Reg, w: <Self as SimdReg<f64>>::ShiftWidth) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,v);
             let rr = _mm256_sllv_epi64(vr, w);
@@ -1319,31 +1215,27 @@ impl SimdShl<f64> for Avx2 where Self: SimdReg<f64> {
 }
 impl SimdShr<i16> for Avx2 where Self: SimdReg<i16> {
 
-    #[inline(always)]
-    fn shr(&self, v: <Self as SimdReg<i16>>::Reg, w: <Self as SimdReg<i16>>::ShiftWidth) -> <Self as SimdReg<i16>>::Reg {
-        let &[lo,hi] = <Self as SimdPromote<i16,i32>>::promotion(self,v).as_ref();
+    #[target_feature(enable = "avx2")]
+    unsafe fn shr(&self, v: <Self as SimdReg<i16>>::Reg, w: <Self as SimdReg<i16>>::ShiftWidth) -> <Self as SimdReg<i16>>::Reg {
+        let &[lo,hi] = unsafe { <Self as SimdPromote<i16,i32>>::promotion(self,v) }.as_ref();
 
         let regs = Regs::new([
-            <Self as SimdShr<i32>>::shr(self,lo,w),
-            <Self as SimdShr<i32>>::shr(self,hi,w)
+            unsafe { <Self as SimdShr<i32>>::shr(self,lo,w) },
+            unsafe { <Self as SimdShr<i32>>::shr(self,hi,w) }
         ]);
 
-        <Self as SimdDemote<i32,i16>>::demotion(self,regs)
+        unsafe { <Self as SimdDemote<i32,i16>>::demotion(self,regs) }
     }
 }
 impl SimdShr<i32> for Avx2 where Self: SimdReg<i32> {
-
-    #[inline(always)]
-    fn shr(&self, v: <Self as SimdReg<i32>>::Reg, w: <Self as SimdReg<i32>>::ShiftWidth) -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_srav_epi32(v, w)
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn shr(&self, v: <Self as SimdReg<i32>>::Reg, w: <Self as SimdReg<i32>>::ShiftWidth) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_srav_epi32(v, w)
     }
 }
 impl SimdShr<i64> for Avx2 where Self: SimdReg<i64> {
-
-    #[inline(always)]
-    fn shr(&self, v: <Self as SimdReg<i64>>::Reg, w: <Self as SimdReg<i64>>::ShiftWidth) -> <Self as SimdReg<i64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn shr(&self, v: <Self as SimdReg<i64>>::Reg, w: <Self as SimdReg<i64>>::ShiftWidth) -> <Self as SimdReg<i64>>::Reg {
         unsafe {
             _mm256_srav_epi64(v, w)
         }
@@ -1353,9 +1245,8 @@ impl SimdShr<f32> for Avx2
     where Self: SimdReg<f32> +
                 SimdReinterpret<i32,f32> +
                 SimdReinterpret<i32,f32> {
-
-    #[inline(always)]
-    fn shr(&self, v: <Self as SimdReg<f32>>::Reg, w: <Self as SimdReg<f32>>::ShiftWidth) -> <Self as SimdReg<f32>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn shr(&self, v: <Self as SimdReg<f32>>::Reg, w: <Self as SimdReg<f32>>::ShiftWidth) -> <Self as SimdReg<f32>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f32,i32>>::reinterpret(self,v);
             let rr = _mm256_srlv_epi32(vr, w);
@@ -1365,9 +1256,8 @@ impl SimdShr<f32> for Avx2
     }
 }
 impl SimdShr<f64> for Avx2 where Self: SimdReg<f64> {
-
-    #[inline(always)]
-    fn shr(&self, v: <Self as SimdReg<f64>>::Reg, w: <Self as SimdReg<f64>>::ShiftWidth) -> <Self as SimdReg<f64>>::Reg {
+    #[target_feature(enable = "avx2")]
+    unsafe fn shr(&self, v: <Self as SimdReg<f64>>::Reg, w: <Self as SimdReg<f64>>::ShiftWidth) -> <Self as SimdReg<f64>>::Reg {
         unsafe {
             let vr = <Self as SimdReinterpret<f64,i64>>::reinterpret(self,v);
             let rr = _mm256_srlv_epi64(vr, w);
@@ -1377,119 +1267,108 @@ impl SimdShr<f64> for Avx2 where Self: SimdReg<f64> {
     }
 }
 impl SimdTranspose<i8,1> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
         v
     }
 }
 impl SimdTranspose<i16,1> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
         v
     }
 }
 impl SimdTranspose<i32,1> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
         v
     }
 }
 impl SimdTranspose<i32,2> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 2]) -> [Self::Reg; 2] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 2]) -> [Self::Reg; 2] {
         let v0 = v[0];
         let v1 = v[1];
 
-        unsafe {
-            let lo = _mm256_unpacklo_epi32(v0,v1);
-            let hi = _mm256_unpackhi_epi32(v0,v1);
 
-            [lo,hi]
-        }
+        let lo = _mm256_unpacklo_epi32(v0,v1);
+        let hi = _mm256_unpackhi_epi32(v0,v1);
+
+        [lo,hi]
     }
 }
 impl SimdTranspose<f32,1> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
         v
     }
 }
 impl SimdTranspose<f32,2> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 2]) -> [Self::Reg; 2] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 2]) -> [Self::Reg; 2] {
         let v0 = v[0];
         let v1 = v[1];
 
-        unsafe {
-            let lo = _mm256_unpacklo_ps (v0,v1);
-            let hi = _mm256_unpackhi_ps (v0,v1);
 
-            [lo,hi]
-        }
+        let lo = _mm256_unpacklo_ps (v0,v1);
+        let hi = _mm256_unpackhi_ps (v0,v1);
+
+        [lo,hi]
     }
 }
 impl SimdTranspose<f64,1> for Avx2 {
-    #[inline(always)]
-    fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
+    #[target_feature(enable = "avx2")]
+    unsafe fn transpose<'a, const N: usize, const M: usize>(v: [Self::Reg; 1]) -> [Self::Reg; 1] {
         v
     }
 }
 impl SimdHSum<i32> for Avx2 {
+    #[target_feature(enable = "avx2")]
+    unsafe fn hsum(&self, v: Self::Reg) -> i32 {
+        let lo128 = _mm256_castsi256_si128(v);
+        let hi128 = _mm256_extracti128_si256(v,1);
 
-    #[inline(always)]
-    fn hsum(&self, v: Self::Reg) -> i32 {
-        unsafe {
-            let lo128 = _mm256_castsi256_si128(v);
-            let hi128 = _mm256_extracti128_si256(v,1);
+        let sum128 = _mm_add_epi32(lo128, hi128);
 
-            let sum128 = _mm_add_epi32(lo128, hi128);
+        let hi64 = _mm_srli_si128(sum128, 8);
 
-            let hi64 = _mm_srli_si128(sum128, 8);
+        let sum64 = _mm_add_epi32(sum128, hi64);
 
-            let sum64 = _mm_add_epi32(sum128, hi64);
+        let hi32 = _mm_srli_si128(sum64, 4);
+        let sum32 = _mm_add_epi32(sum64, hi32);
 
-            let hi32 = _mm_srli_si128(sum64, 4);
-            let sum32 = _mm_add_epi32(sum64, hi32);
-
-            _mm_cvtsi128_si32(sum32)
-        }
+        _mm_cvtsi128_si32(sum32)
     }
 }
 impl SimdHSum<f32> for Avx2 {
+    #[target_feature(enable = "avx2")]
+    unsafe fn hsum(&self, v: Self::Reg) -> f32 {
+        let lo128 = _mm256_castps256_ps128(v);
+        let hi128 = _mm256_extractf128_ps(v,1);
 
-    #[inline(always)]
-    fn hsum(&self, v: Self::Reg) -> f32 {
-        unsafe {
-            let lo128 = _mm256_castps256_ps128(v);
-            let hi128 = _mm256_extractf128_ps(v,1);
+        let sum128 = _mm_add_ps(lo128, hi128);
 
-            let sum128 = _mm_add_ps(lo128, hi128);
+        let hi64 = _mm_movehl_ps(sum128, sum128);
+        let sum64 = _mm_add_ps(sum128, hi64);
 
-            let hi64 = _mm_movehl_ps(sum128, sum128);
-            let sum64 = _mm_add_ps(sum128, hi64);
+        let hi32 = _mm_shuffle_ps(sum64, sum64, 0x1);
+        let sum32 = _mm_add_ss(sum64, hi32);
 
-            let hi32 = _mm_shuffle_ps(sum64, sum64, 0x1);
-            let sum32 = _mm_add_ss(sum64, hi32);
-
-            _mm_cvtss_f32(sum32)
-        }
+        _mm_cvtss_f32(sum32)
     }
 }
 impl SimdHSum<f64> for Avx2 {
+    #[target_feature(enable = "avx2")]
+    unsafe fn hsum(&self, v: Self::Reg) -> f64 {
+        let lo128 = _mm256_castpd256_pd128(v);
+        let hi128 = _mm256_extractf128_pd(v,1);
 
-    #[inline(always)]
-    fn hsum(&self, v: Self::Reg) -> f64 {
-        unsafe {
-            let lo128 = _mm256_castpd256_pd128(v);
-            let hi128 = _mm256_extractf128_pd(v,1);
+        let sum128 = _mm_add_pd(lo128, hi128);
 
-            let sum128 = _mm_add_pd(lo128, hi128);
+        let hi64 = _mm_unpackhi_pd(sum128, sum128);
+        let sum64 = _mm_add_sd(sum128, hi64);
 
-            let hi64 = _mm_unpackhi_pd(sum128, sum128);
-            let sum64 = _mm_add_sd(sum128, hi64);
-
-            _mm_cvtsd_f64(sum64)
-        }
+        _mm_cvtsd_f64(sum64)
     }
 }
 impl SimdMulAdd<i8,i8,i32> for Avx2
@@ -1497,20 +1376,20 @@ impl SimdMulAdd<i8,i8,i32> for Avx2
                 SimdAdd<i32,i32,i32> {
     type Acc = Regs<<Self as SimdReg<i32>>::Reg,2>;
 
-    #[inline(always)]
-    fn zero_acc(&self) -> Self::Acc {
-        Regs::new([<Self as SimdZero<i32>>::zero();2])
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> Self::Acc {
+        Regs::new([unsafe { <Self as SimdZero<i32>>::zero() };2])
     }
-    #[inline(always)]
-    fn mul_add(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul_add(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg,
                 acc: Self::Acc) -> Self::Acc {
         let &[acc0,acc1] = acc.as_ref();
 
-        let &[l_lo,l_hi] = <Self as SimdPromote<i8,i16>>::promotion(self,l).as_ref();
-        let &[r_lo,r_hi] = <Self as SimdPromote<i8,i16>>::promotion(self,r).as_ref();
+        let &[l_lo,l_hi] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,l) }.as_ref();
+        let &[r_lo,r_hi] = unsafe { <Self as SimdPromote<i8,i16>>::promotion(self,r) }.as_ref();
 
-        let &[acc0] = <Self as SimdMulAdd<i16,i16,i32>>::mul_add(self,l_lo,r_lo,Regs::new([acc0])).as_ref();
-        let &[acc1] = <Self as SimdMulAdd<i16,i16,i32>>::mul_add(self,l_hi,r_hi,Regs::new([acc1])).as_ref();
+        let &[acc0] = unsafe { <Self as SimdMulAdd<i16,i16,i32>>::mul_add(self,l_lo,r_lo,Regs::new([acc0])) }.as_ref();
+        let &[acc1] = unsafe { <Self as SimdMulAdd<i16,i16,i32>>::mul_add(self,l_hi,r_hi,Regs::new([acc1])) }.as_ref();
 
         Regs::new([
             acc0,acc1
@@ -1521,12 +1400,12 @@ impl SimdMulAdd<i16,i16,i32> for Avx2
     where Self: SimdMul<i16,i16,i32> +
                 SimdAdd<i32,i32,i32> {
     type Acc = Regs<<Self as SimdReg<i32>>::Reg,1>;
-    #[inline(always)]
-    fn zero_acc(&self) -> Self::Acc {
-        Regs::new([<Self as SimdZero<i32>>::zero();1])
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> Self::Acc {
+        Regs::new([unsafe { <Self as SimdZero<i32>>::zero() };1])
     }
-    #[inline(always)]
-    fn mul_add(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul_add(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg,
                 acc: Self::Acc) -> Self::Acc {
         unsafe {
             let rs = _mm256_madd_epi16(l,r);
@@ -1543,14 +1422,14 @@ impl SimdMulAdd<i32,i32,i32> for Avx2
     where Self: SimdMul<i32,i32,i32> +
                 SimdAdd<i32,i32,i32> {
     type Acc = Regs<<Self as SimdReg<i32>>::Reg,1>;
-    #[inline(always)]
-    fn zero_acc(&self) -> Self::Acc {
-        Regs::new([<Self as SimdZero<i32>>::zero()])
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> Self::Acc {
+        Regs::new([unsafe { <Self as SimdZero<i32>>::zero() }])
     }
-    #[inline(always)]
-    fn mul_add(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul_add(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg,
                acc: Self::Acc) -> Self::Acc {
-        let &[r] = <Self as SimdMul<i32,i32,i32>>::mul(self,l,r).as_ref();
+        let &[r] = unsafe { <Self as SimdMul<i32,i32,i32>>::mul(self,l,r) }.as_ref();
 
         let &[acc] = acc.as_ref();
 
@@ -1559,12 +1438,12 @@ impl SimdMulAdd<i32,i32,i32> for Avx2
 }
 impl SimdMulAdd<f32,f32,f32> for Avx2 {
     type Acc = Regs<<Self as SimdReg<f32>>::Reg,1>;
-    #[inline(always)]
-    fn zero_acc(&self) -> <Self as SimdMul<f32, f32, f32>>::Output {
-        Regs::new([<Self as SimdZero<f32>>::zero()])
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> <Self as SimdMul<f32, f32, f32>>::Output {
+        Regs::new([unsafe { <Self as SimdZero<f32>>::zero() }])
     }
-    #[inline(always)]
-    fn mul_add(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul_add(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg,
                acc:Self::Acc) -> Self::Acc {
         let &[acc] = acc.as_ref();
 
@@ -1575,12 +1454,12 @@ impl SimdMulAdd<f32,f32,f32> for Avx2 {
 }
 impl SimdMulAdd<f64,f64,f64> for Avx2 {
     type Acc = Regs<<Self as SimdReg<f64>>::Reg,1>;
-    #[inline(always)]
-    fn zero_acc(&self) -> Self::Acc {
-        Regs::new([<Self as SimdZero<f64>>::zero()])
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> Self::Acc {
+        Regs::new([unsafe { <Self as SimdZero<f64>>::zero() }])
     }
-    #[inline(always)]
-    fn mul_add(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn mul_add(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg,
                acc: Self::Acc) -> Self::Acc {
         unsafe {
             let &[acc] = acc.as_ref();
@@ -1593,55 +1472,45 @@ impl<SL,SR,SO> SimdPartialDot<SL,SR,SO> for Avx2
     where Self: SimdMul<SL,SR,SO> +
                 SimdMulAdd<SL,SR,SO> {
     type Output = <Self as SimdMulAdd<SL,SR,SO>>::Acc;
-    #[inline(always)]
-    fn zero_acc(&self) -> <Self as SimdPartialDot<SL,SR,SO>>::Output {
-        <Self as SimdMulAdd<SL,SR,SO>>::zero_acc(self)
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero_acc(&self) -> <Self as SimdPartialDot<SL,SR,SO>>::Output {
+        unsafe { <Self as SimdMulAdd<SL,SR,SO>>::zero_acc(self) }
     }
-    #[inline(always)]
-    fn partial_dot(&self, l: <Self as SimdReg<SL>>::Reg, r: <Self as SimdReg<SR>>::Reg,
+    #[target_feature(enable = "avx2")]
+    unsafe fn partial_dot(&self, l: <Self as SimdReg<SL>>::Reg, r: <Self as SimdReg<SR>>::Reg,
                    acc: <Self as SimdPartialDot<SL,SR,SO>>::Output)
         -> <Self as SimdPartialDot<SL,SR,SO>>::Output {
-        self.mul_add(l, r, acc)
+        unsafe { self.mul_add(l, r, acc) }
     }
 }
 impl SimdZero<i8> for Avx2 where Self: SimdReg<i8> {
-    #[inline(always)]
-    fn zero() -> <Self as SimdReg<i8>>::Reg {
-        unsafe {
-            _mm256_setzero_si256()
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero() -> <Self as SimdReg<i8>>::Reg {
+        _mm256_setzero_si256()
     }
 }
 impl SimdZero<i16> for Avx2 where Self: SimdReg<i16> {
-    #[inline(always)]
-    fn zero() -> <Self as SimdReg<i16>>::Reg {
-        unsafe {
-            _mm256_setzero_si256()
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero() -> <Self as SimdReg<i16>>::Reg {
+        _mm256_setzero_si256()
     }
 }
 impl SimdZero<i32> for Avx2 where Self: SimdReg<i32> {
-    #[inline(always)]
-    fn zero() -> <Self as SimdReg<i32>>::Reg {
-        unsafe {
-            _mm256_setzero_si256()
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero() -> <Self as SimdReg<i32>>::Reg {
+        _mm256_setzero_si256()
     }
 }
 impl SimdZero<f32> for Avx2 where Self: SimdReg<f32> {
-    #[inline(always)]
-    fn zero() -> <Self as SimdReg<f32>>::Reg {
-        unsafe {
-            _mm256_setzero_ps()
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero() -> <Self as SimdReg<f32>>::Reg {
+        _mm256_setzero_ps()
     }
 }
 impl SimdZero<f64> for Avx2 where Self: SimdReg<f64> {
-    #[inline(always)]
-    fn zero() -> <Self as SimdReg<f64>>::Reg {
-        unsafe {
-            _mm256_setzero_pd()
-        }
+    #[target_feature(enable = "avx2")]
+    unsafe fn zero() -> <Self as SimdReg<f64>>::Reg {
+        _mm256_setzero_pd()
     }
 }
 impl<T> SimdAddVector<T,T,T> for Avx2
