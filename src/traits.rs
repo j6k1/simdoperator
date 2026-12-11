@@ -895,7 +895,7 @@ pub trait Assume<T> {
 }
 /// A trait that represents the number of SIMD registers owned by `Regs`
 pub trait RegsCount {
-    const COUNT: usize;
+    const REGS_COUNT: usize;
 }
 /// A trait that defines an operation to fold multiple registers into a single register
 pub trait FoldRegs<S,BE: SimdReg<S> + SimdAdd<S,S,S>>

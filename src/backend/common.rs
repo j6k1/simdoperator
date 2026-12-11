@@ -40,7 +40,7 @@ impl<R,const N:usize> AsRef<[R;N]> for Regs<R,N>
 }
 impl<R,const N:usize> RegsCount for Regs<R,N>
     where R: Copy {
-    const COUNT: usize = N;
+    const REGS_COUNT: usize = N;
 }
 /// A type representing an operator that performs addition in the SIMD registers
 pub struct SimdAddOperator<SL,SR,SO,BE>
@@ -1165,8 +1165,8 @@ impl<SL,SR,BE,OP> SimdQueryAssignVector<SL,SR,OP> for BE
             let ref_l = l.as_mut();
             let ref_r = r.as_ref();
 
-            let chunks_l = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * OP::Output::COUNT);
-            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES * OP::Output::COUNT);
+            let chunks_l = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * OP::Output::REGS_COUNT);
+            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES * OP::Output::REGS_COUNT);
 
             for (cl,cr) in chunks_l.zip(chunks_r) {
                 let ra = self.load_seq(cl.as_ptr());
@@ -1177,9 +1177,9 @@ impl<SL,SR,BE,OP> SimdQueryAssignVector<SL,SR,OP> for BE
                 self.store_seq(cl.as_mut_ptr(),rr);
             }
 
-            if N % <Self as SimdLanes<SL>>::LANES * OP::Output::COUNT != 0 {
-                let chunks_l_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * OP::Output::COUNT).into_remainder();
-                let chunks_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES * OP::Output::COUNT).remainder();
+            if N % <Self as SimdLanes<SL>>::LANES * OP::Output::REGS_COUNT != 0 {
+                let chunks_l_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * OP::Output::REGS_COUNT).into_remainder();
+                let chunks_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES * OP::Output::REGS_COUNT).remainder();
 
                 let ra = self.partial_load_seq::<N>(chunks_l_remainder);
                 let rb = self.partial_load_seq::<N>(chunks_r_remainder);
