@@ -203,14 +203,21 @@ pub trait SimdQueryAssignVector<SL,SR,OP,K> {
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:&OP);
+    unsafe fn query_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'_,SR,N>,operator:&OP);
 }
 /// A trait that applies operators to vectors along with scalar values
 pub trait SimdScalarQueryVector<SL,SR,SO,OP,K> {
     ///
     /// # Arguments
     /// * `l` - Left hand side
-    unsafe fn scalar_query_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, operator:&OP) -> OwnedVector<SO,N>;
+    unsafe fn scalar_query_vector<const N: usize>(&self, l:VectorView<'_,SL,N>, operator:&OP) -> OwnedVector<SO,N>;
+}
+/// A trait that applies operators to vectors along with scalar values in-place
+pub trait SimdScalarQueryAssignVector<SL,SR,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn scalar_query_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, operator:&OP);
 }
 /// The trait of applying operators to vectors loaded with LoadSeqThe trait of applying operators to vectors loaded with LoadSeq
 pub trait SimdQueryVectorLoadSeq<SL,SR,SO,OP> {
@@ -289,7 +296,7 @@ pub trait SimdMulAssignVector<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the MulAssign
     /// * `r` - Right hand side of the MulAssign
-    unsafe fn mul_assign_vector<'a,'b,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'b,SR,N>);
+    unsafe fn mul_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'_,SR,N>);
 }
 /// Apply Mul to each element of a Vector
 pub trait SimdMulVector<SL,SR,SO> {
@@ -305,7 +312,7 @@ pub trait SimdScalarMulAssignVector<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the Mul
     /// * `r` - Right hand side of the Mul
-    unsafe fn scalarmul_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:SR);
+    unsafe fn scalarmul_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r: SR);
 }
 /// Multiply each element of the vector by a scalar value
 pub trait SimdScalarMulVector<SL,SR,SO> {

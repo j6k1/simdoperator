@@ -869,7 +869,7 @@ impl<SL,SR,SO,BE,OP> SimdScalarQueryVector<SL,SR,SO,OP,Widen> for BE
           OP: SimdUnaryOperator<BE,SL,Input=<Self as SimdReg<SL>>::Reg,ScalarOutput = SO>,
           (SL,SR,SO): SupportedOperation<Kind=Widen> {
     #[inline(always)]
-    unsafe fn scalar_query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>,operator: &OP) -> OwnedVector<SO,N> {
+    unsafe fn scalar_query_vector<const N: usize>(&self, l: VectorView<'_,SL,N>,operator: &OP) -> OwnedVector<SO,N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
         unsafe {
@@ -1069,109 +1069,6 @@ impl<T,BE> SimdSubAssignVector<T,T> for BE
         }
     }
 }
-/*
-impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
-    where BE: Backend +
-              SimdReg<SL> +
-              SimdReg<SR> +
-              SimdLanes<SL> +
-              SimdRows<SL> +
-              SimdMul<SL,SR,SL,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg,Output=<Self as SimdReg<SL>>::Reg> +
-              SimdLoad<SL> +
-              SimdLoad<SR> +
-              SimdStore<SL>,
-          SL: Mul<SR,Output=SL> + Copy,
-          SR: Copy,
-          (SL,SR,SL): SupportedOperation<Kind=Homogeneous> {
-    #[inline(always)]
-    unsafe fn mul_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
-        unsafe {
-            let mut l = l;
-            let ref_l = l.as_mut();
-            let ref_r = r.as_ref();
-
-            let chunks_l = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES);
-            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES);
-
-            for (cl,cr) in chunks_l.zip(chunks_r) {
-                let ra = self.load(cl.as_ptr());
-                let rb = self.load(cr.as_ptr());
-
-                let prod = self.mul(ra,rb);
-
-                self.store(cl.as_mut_ptr(),prod);
-            }
-
-            if N % <Self as SimdLanes<SL>>::LANES != 0 {
-                let chunck_l_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES).into_remainder();
-                let chunck_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES).remainder();
-
-                for (l,r) in chunck_l_remainder.iter_mut().zip(chunck_r_remainder.iter()) {
-                    *l = *l * *r;
-                }
-            }
-        }
-    }
-}
-impl<SL,SR,BE> SimdScalarMulAssignVector<SL,SR> for BE
-    where BE: Backend +
-              SimdReg<SL> +
-              SimdReg<SR> +
-              SimdLanes<SL> +
-              SimdCols<SL> +
-              SimdMul<SL,SR,SR,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
-              SimdSplat<SL> +
-              SimdLoad<SR> +
-              SimdStoreSeq<SR,<Self as SimdMul<SL,SR,SR>>::Output>,
-      SL: Copy,
-      SR: From<SL> + Mul<Output=SR> + Copy,
-      SR: Copy,
-      <Self as SimdReg<SR>>::Reg: Copy,
-      <Self as SimdMul<SL,SR,SR>>::Output: Copy,
-      (SL,SR,SL): SupportedOperation<Kind=Homogeneous> {
-    #[inline(always)]
-    unsafe fn scalarmul_assign_vector<'a,'b,const N: usize>(&self, l:SL, r: VectorMutView<'b, SR, N>) {
-        unsafe {
-            let mut r = r;
-            let s = self.splat(l);
-            let ref_r = r.as_mut();
-
-            let chunks_r = ref_r.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * <Self as SimdCols<SL>>::COLS);
-
-            for cr in chunks_r {
-                for cr in cr.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES) {
-                    let rr = self.load(cr.as_ptr());
-
-                    let rs = self.mul(s,rr);
-
-                    self.store_seq(cr.as_mut_ptr(),rs);
-                }
-            }
-
-            if N % (<Self as SimdLanes<SL>>::LANES * <Self as SimdCols<SL>>::COLS) != 0 {
-                let chunks_r = ref_r.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES * <Self as SimdCols<SL>>::COLS).into_remainder();
-
-                for cr in chunks_r.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES) {
-                    let rr = self.load(cr.as_ptr());
-
-                    let o = self.mul(s,rr);
-
-                    self.store_seq(cr.as_mut_ptr(),o);
-                }
-            }
-
-            if N % <Self as SimdLanes<SL>>::LANES != 0 {
-                let chunks_r = ref_r.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES).into_remainder();
-
-                for r in chunks_r.iter_mut() {
-                    *r = SR::from(l) * *r;
-                }
-            }
-        }
-    }
-}
-
- */
 impl<SL,SR,SO,BE> SimdScalarMulVectorInto<SL,SR,SO> for BE
     where BE: Backend +
               SimdReg<SL> +
