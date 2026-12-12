@@ -821,36 +821,58 @@ impl SimdAdd<i32,i16,i32> for Avx2
     }
 }
 impl SimdSub<i8,i8,i8> for Avx2 where Self: SimdReg<i8> {
+    type Lhs = <Self as SimdReg<i8>>::Reg;
+    type Rhs = <Self as SimdReg<i8>>::Reg;
+    type Output = <Self as SimdReg<i8>>::Reg;
+
     #[target_feature(enable = "avx2")]
     unsafe fn sub(&self, l: <Self as SimdReg<i8>>::Reg, r: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
         _mm256_sub_epi8(l, r)
     }
 }
 impl SimdSub<i16,i16,i16> for Avx2 where Self: SimdReg<i16> {
+    type Lhs = <Self as SimdReg<i16>>::Reg;
+    type Rhs = <Self as SimdReg<i16>>::Reg;
+    type Output = <Self as SimdReg<i16>>::Reg;
+
     #[target_feature(enable = "avx2")]
     unsafe fn sub(&self, l: <Self as SimdReg<i16>>::Reg, r: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
         _mm256_sub_epi16(l, r)
     }
 }
 impl SimdSub<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
+    type Lhs = <Self as SimdReg<i32>>::Reg;
+    type Rhs = <Self as SimdReg<i32>>::Reg;
+    type Output = <Self as SimdReg<i32>>::Reg;
+
     #[target_feature(enable = "avx2")]
     unsafe fn sub(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
         _mm256_sub_epi32(l, r)
     }
 }
 impl SimdSub<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
+    type Lhs = <Self as SimdReg<f32>>::Reg;
+    type Rhs = <Self as SimdReg<f32>>::Reg;
+    type Output = <Self as SimdReg<f32>>::Reg;
+
     #[target_feature(enable = "avx2")]
     unsafe fn sub(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
         _mm256_sub_ps(l, r)
     }
 }
 impl SimdSub<f64,f64,f64> for Avx2 where Self: SimdReg<f64> {
+    type Lhs = <Self as SimdReg<f64>>::Reg;
+    type Rhs = <Self as SimdReg<f64>>::Reg;
+    type Output = <Self as SimdReg<f64>>::Reg;
+
     #[target_feature(enable = "avx2")]
     unsafe fn sub(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
         _mm256_sub_pd(l, r)
     }
 }
 impl SimdMul<i8,i8,i32> for Avx2 where Self: SimdReg<i8> + SimdReg<i32> {
+    type Lhs = <Self as SimdReg<i8>>::Reg;
+    type Rhs = <Self as SimdReg<i8>>::Reg;
     type Output = Regs<<Self as SimdReg<i32>>::Reg,4>;
 
     #[target_feature(enable = "avx2")]
@@ -866,6 +888,8 @@ impl SimdMul<i8,i8,i32> for Avx2 where Self: SimdReg<i8> + SimdReg<i32> {
     }
 }
 impl SimdMul<i16,i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
+    type Lhs = <Self as SimdReg<i16>>::Reg;
+    type Rhs = <Self as SimdReg<i16>>::Reg;
     type Output = Regs<<Self as SimdReg<i32>>::Reg,2>;
 
     #[target_feature(enable = "avx2")]
@@ -879,6 +903,8 @@ impl SimdMul<i16,i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
     }
 }
 impl SimdMul<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
+    type Lhs = <Self as SimdReg<i32>>::Reg;
+    type Rhs = <Self as SimdReg<i32>>::Reg;
     type Output = Regs<<Self as SimdReg<i32>>::Reg,1>;
 
     #[target_feature(enable = "avx2")]
@@ -887,6 +913,8 @@ impl SimdMul<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
     }
 }
 impl SimdMul<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
+    type Lhs = <Self as SimdReg<f32>>::Reg;
+    type Rhs = <Self as SimdReg<f32>>::Reg;
     type Output = Regs<<Self as SimdReg<f32>>::Reg,1>;
 
     #[target_feature(enable = "avx2")]
@@ -895,6 +923,8 @@ impl SimdMul<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
     }
 }
 impl SimdMul<f64,f64,f64> for Avx2 where Self: SimdReg<f64> {
+    type Lhs = <Self as SimdReg<f64>>::Reg;
+    type Rhs = <Self as SimdReg<f64>>::Reg;
     type Output = Regs<<Self as SimdReg<f64>>::Reg,1>;
 
     #[target_feature(enable = "avx2")]
@@ -937,7 +967,7 @@ impl<SL,SR,SO> SimdScalarMul<SL,SR,SO> for Avx2
                 SimdReg<SR> +
                 SimdReg<SO> +
                 SimdSplat<SL> +
-                SimdMul<SL,SR,SO> {
+                SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> {
 
     #[target_feature(enable = "avx2")]
     unsafe fn scalarmul(&self, l: SL, r: <Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output {

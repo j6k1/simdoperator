@@ -448,7 +448,7 @@ impl<BE> SimdSign<i8> for BE
     where BE: Backend + NativeBackend +
               SimdReg<i8> +
               SimdBitXor<i8> +
-              SimdSub<i8,i8,i8> {
+              SimdSub<i8,i8,i8,Lhs=<Self as SimdReg<i8>>::Reg,Rhs=<Self as SimdReg<i8>>::Reg,Output=<Self as SimdReg<i8>>::Reg> {
     type Input = <Self as SimdReg<i8>>::Reg;
     type Output = <Self as SimdReg<i8>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i8>>::Reg, mask: <Self as SimdReg<i8>>::Reg) -> <Self as SimdReg<i8>>::Reg {
@@ -459,7 +459,7 @@ impl<BE> SimdSign<i16> for BE
     where BE: Backend + NativeBackend +
               SimdReg<i16> +
               SimdBitXor<i16> +
-              SimdSub<i16,i16,i16> {
+              SimdSub<i16,i16,i16,Lhs=<Self as SimdReg<i16>>::Reg,Rhs=<Self as SimdReg<i16>>::Reg,Output=<Self as SimdReg<i16>>::Reg> {
     type Input = <Self as SimdReg<i16>>::Reg;
     type Output = <Self as SimdReg<i16>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i16>>::Reg, mask: <Self as SimdReg<i16>>::Reg) -> <Self as SimdReg<i16>>::Reg {
@@ -470,7 +470,7 @@ impl<BE> SimdSign<i32> for BE
     where BE: Backend + NativeBackend +
               SimdReg<i32> +
               SimdBitXor<i32> +
-              SimdSub<i32,i32,i32> {
+              SimdSub<i32,i32,i32,Lhs=<Self as SimdReg<i32>>::Reg,Rhs=<Self as SimdReg<i32>>::Reg,Output=<Self as SimdReg<i32>>::Reg> {
     type Input = <Self as SimdReg<i32>>::Reg;
     type Output = <Self as SimdReg<i32>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i32>>::Reg, mask: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
@@ -481,7 +481,7 @@ impl<BE> SimdSign<i64> for BE
     where BE: Backend + NativeBackend +
               SimdReg<i64> +
               SimdBitXor<i64> +
-              SimdSub<i64,i64,i64> {
+              SimdSub<i64,i64,i64,Lhs=<Self as SimdReg<i64>>::Reg,Rhs=<Self as SimdReg<i64>>::Reg,Output=<Self as SimdReg<i64>>::Reg> {
     type Input = <Self as SimdReg<i64>>::Reg;
     type Output = <Self as SimdReg<i64>>::Reg;
     fn sign(&self, l: <Self as SimdReg<i64>>::Reg, mask: <Self as SimdReg<i64>>::Reg) -> <Self as SimdReg<i64>>::Reg {
@@ -762,7 +762,7 @@ impl<T,BE> SimdSubAssignVector<T,T> for BE
               SimdLanes<T> +
               SimdRows<T> +
               SimdMask<T> +
-              SimdSub<T,T,T> +
+              SimdSub<T,T,T,Lhs=<Self as SimdReg<T>>::Reg,Rhs=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg> +
               SimdLoad<T> +
               SimdStore<T>,
           T: Default + Sub<Output=T> + Copy {
@@ -819,7 +819,7 @@ impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdRows<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdLoad<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
@@ -871,7 +871,7 @@ impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
               SimdReg<SR> +
               SimdLanes<SL> +
               SimdRows<SL> +
-              SimdMul<SL,SR,SL> +
+              SimdMul<SL,SR,SL,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdLoad<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SL,<Self as SimdMul<SL,SR,SL>>::Output>,
@@ -916,7 +916,7 @@ impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdRows<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdLoad<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
@@ -969,7 +969,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVector<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output> +
@@ -1034,7 +1034,7 @@ impl<SL,SR,BE> SimdScalarMulAssignVector<SL,SR> for BE
               SimdReg<SR> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SR> +
+              SimdMul<SL,SR,SR,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SR,<Self as SimdMul<SL,SR,SR>>::Output>,
@@ -1092,7 +1092,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVector<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
@@ -1158,7 +1158,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVectorInto<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output> +
@@ -1222,7 +1222,7 @@ impl<SL,SR,SO,BE> SimdScalarMulVectorInto<SL,SR,SO> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
@@ -1722,7 +1722,7 @@ impl<T,BE> SimdScalarMulAssignMatrix<T,T> for BE
               SimdLanes<T> +
               SimdRows<T> +
               SimdMask<T> +
-              SimdMul<T,T,T> +
+              SimdMul<T,T,T,Lhs=<Self as SimdReg<T>>::Reg,Rhs=<Self as SimdReg<T>>::Reg> +
               SimdSplat<T> +
               SimdLoad<T> +
               SimdStoreSeq<T,<Self as SimdMul<T,T,T>>::Output>,
@@ -1768,7 +1768,7 @@ impl<SL,SR,SO,BE> SimdScalarMulMatrix<SL,SR> for BE
               SimdReg<SO> +
               SimdLanes<SL> +
               SimdCols<SL> +
-              SimdMul<SL,SR,SO> +
+              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
               SimdSplat<SL> +
               SimdLoad<SR> +
               SimdLoad<SO> +

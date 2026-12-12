@@ -22,20 +22,30 @@ pub trait SimdAdd<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> {
 }
 /// Subtract at the SIMD register level
 pub trait SimdSub<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> {
+    /// Register Type on the Left-Hand Side
+    type Lhs: Copy;
+    /// Register Type on the Right-Hand Side
+    type Rhs: Copy;
+    /// Type of the Output SIMD Register
+    type Output: Copy;
     ///
     /// # Arguments
     /// * `l` - Left hand side of the Subtraction
     /// * `r` - Right hand side of the Subtraction
-    unsafe fn sub(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdReg<SO>>::Reg;
+    unsafe fn sub(&self,l:Self::Lhs,r:Self::Rhs) -> Self::Output;
 }
 /// Multiply at the SIMD register level
 pub trait SimdMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + SimdAdd<SO,SO,SO> + Sized {
+    /// Register Type on the Left-Hand Side
+    type Lhs: Copy;
+    /// Register Type on the Right-Hand Side
+    type Rhs: Copy;
     type Output: FoldRegs<SO,Self>;
     ///
     /// # Arguments
     /// * `l` - Left hand side of the Multiply
     /// * `r` - Right hand side of the Multiply
-    unsafe fn mul(&self,l:<Self as SimdReg<SL>>::Reg,r:<Self as SimdReg<SR>>::Reg) -> <Self as SimdMul<SL,SR,SO>>::Output;
+    unsafe fn mul(&self,l:<Self as SimdMul<SL,SR,SO>>::Lhs,r:<Self as SimdMul<SL,SR,SO>>::Rhs) -> <Self as SimdMul<SL,SR,SO>>::Output;
 }
 /// Multiply a scalar by a SIMD register
 pub trait SimdScalarMul<SL,SR,SO>: SimdReg<SL> + SimdReg<SR> + SimdReg<SO> + SimdMul<SL,SR,SO> {
