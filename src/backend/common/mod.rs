@@ -5,7 +5,7 @@ pub mod operator;
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::ops::{Add, AddAssign, Mul, Sub};
-use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMulVector, SimdSubVector, SimdMask, SimdScalarMulVector, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdMulAssignVector, SimdSubAssignVector, SimdShiftWidth, SimdScalarMulAssignVector, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScaler, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator};
+use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMask, SimdScalarMulVector, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdMulAssignVector, SimdSubAssignVector, SimdShiftWidth, SimdScalarMulAssignVector, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScaler, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
@@ -921,75 +921,6 @@ impl<T,BE> SimdSubAssignVector<T,T> for BE
         }
     }
 }
-impl<T,BE> SimdSubVector<T,T,T> for BE
-    where BE: Backend +
-              SimdSubAssignVector<T,T>,
-      T: Copy {
-    #[inline(always)]
-    unsafe fn sub_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'b,T,N>)
-        -> OwnedVector<T,N> {
-        let mut acc = OwnedVector::from(Box::<[T;N]>::from(&l));
-
-        let l = VectorMutView::<T,N>::from(&mut acc);
-
-        unsafe { <Self as SimdSubAssignVector<T,T>>::sub_assign_vector(self,l,r) };
-
-        acc
-    }
-}
-impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
-    where BE: Backend +
-              SimdReg<SL> +
-              SimdReg<SR> +
-              SimdReg<SO> +
-              SimdLanes<SL> +
-              SimdRows<SL> +
-              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
-              SimdLoad<SL> +
-              SimdLoad<SR> +
-              SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
-              SO: Default + From<SL> + From<SR> + Mul<SO,Output=SO> + Copy,
-              SL: Copy,
-              SR: Copy,
-              <Self as SimdMul<SL,SR,SO>>::Output: Copy,
-              (SL,SR,SO): SupportedOperation<Kind=Widen> {
-    #[inline(always)]
-    unsafe fn mul_vector<'a,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'a,SR,N>)
-        -> OwnedVector<SO,N> {
-        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
-
-        unsafe {
-            let ref_l = l.as_ref();
-            let ref_r = r.as_ref();
-            let ref_o = rs.as_mut();
-
-            let chunks_l = ref_l.chunks_exact(<Self as SimdLanes<SL>>::LANES);
-            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES);
-            let chunks_o = ref_o.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES);
-
-            for (co,(cl,cr)) in chunks_o.zip(chunks_l.zip(chunks_r)) {
-                let ra = self.load(cl.as_ptr());
-                let rb = self.load(cr.as_ptr());
-
-                let prod = self.mul(ra,rb);
-
-                self.store_seq(co.as_mut_ptr(),prod);
-            }
-
-            if N % <Self as SimdLanes<SL>>::LANES != 0 {
-                let chunck_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SL>>::LANES).remainder();
-                let chunck_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES).remainder();
-                let chunck_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES).into_remainder();
-
-                for (o,(&l,&r)) in chunck_o_remainder.iter_mut().zip(chunck_l_remainder.iter().zip(chunck_r_remainder.iter())) {
-                    *o = SO::from(l) * SO::from(r);
-                }
-            }
-        }
-
-        rs
-    }
-}
 impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
     where BE: Backend +
               SimdReg<SL> +
@@ -1034,62 +965,6 @@ impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
         }
     }
 }
-/*
-impl<SL,SR,SO,BE> SimdMulVector<SL,SR,SO> for BE
-    where BE: Backend +
-              SimdReg<SL> +
-              SimdReg<SR> +
-              SimdReg<SO> +
-              SimdLanes<SL> +
-              SimdRows<SL> +
-              SimdMul<SL,SR,SO,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
-              SimdLoad<SL> +
-              SimdLoad<SR> +
-              SimdStoreSeq<SO,<Self as SimdMul<SL,SR,SO>>::Output>,
-              SO: Default + Copy,
-              SL: Mul<SR,Output=SO> + Copy,
-              SR: Copy,
-              <Self as SimdMul<SL,SR,SO>>::Output: Copy,
-              (SL,SR,SO): SupportedOperation<Kind=Homogeneous> {
-    #[inline(always)]
-    unsafe fn mul_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>)
-        -> OwnedVector<SO,N> {
-        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
-
-        unsafe {
-            let ref_l = l.as_ref();
-            let ref_r = r.as_ref();
-            let ref_o = rs.as_mut();
-
-            let chunks_l = ref_l.chunks_exact(<Self as SimdLanes<SL>>::LANES);
-            let chunks_r = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES);
-            let chunks_o = ref_o.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES);
-
-            for (co,(cl,cr)) in chunks_o.zip(chunks_l.zip(chunks_r)) {
-                let ra = self.load(cl.as_ptr());
-                let rb = self.load(cr.as_ptr());
-
-                let prod = self.mul(ra,rb);
-
-                self.store_seq(co.as_mut_ptr(),prod);
-            }
-
-            if N % <Self as SimdLanes<SL>>::LANES != 0 {
-                let chunck_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SL>>::LANES).remainder();
-                let chunck_r_remainder = ref_r.chunks_exact(<Self as SimdLanes<SL>>::LANES).remainder();
-                let chunck_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SL>>::LANES).into_remainder();
-
-                for (o,(&l,&r)) in chunck_o_remainder.iter_mut().zip(chunck_l_remainder.iter().zip(chunck_r_remainder.iter())) {
-                    *o = l * r;
-                }
-            }
-        }
-
-        rs
-    }
-}
-
- */
 impl<SL,SR,SO,BE> SimdScalarMulVector<SL,SR,SO> for BE
     where BE: Backend +
               SimdReg<SL> +
