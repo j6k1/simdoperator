@@ -1281,22 +1281,8 @@ impl<'a,T,BE,const N: usize> Sub<Vector<'a,T,N,BE>> for AccVector<T,N,BE>
         Vector::<T,N,BE>::from(&self) - rhs
     }
 }
-impl<'a,SL,SR,const N: usize> Mul<Vector<'a,SR,N,AutoSelect>> for Vector<'a,SL,N,AutoSelect>
-    where Avx2: Backend + SimdMulVector<SL,SR,i32>,
-          (SL,SR,i32): SupportedOperation {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,SR,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for Vector<'a,SL,N,BE>
-    where BE: Backend + NativeBackend + SimdMulVector<SL,SR,i32>,
+    where BE: Backend + SimdMulVector<SL,SR,i32>,
           (SL,SR,i32): SupportedOperation {
     type Output = AccVector<i32,N,BE>;
 
@@ -1305,24 +1291,8 @@ impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for Vector<'a,SL,N,BE>
         unsafe { self.backend.mul_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<SR,SL,i32>,
-          SR: IsScaler,
-          (SL,SR,i32): SupportedOperation,
-          for<'b,'r> VectorView<'b,SL,N>: From<&'r Vector<'b,SL,N,AutoSelect>> {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: SR) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_vector(rhs,(&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,BE>
-    where BE: Backend + NativeBackend + SimdScalarMulVector<SR,SL,i32>,
+    where BE: Backend + SimdScalarMulVector<SL,SR,i32>,
           SR: IsScaler,
           (SL,SR,i32): SupportedOperation,
           for<'b,'r> VectorView<'b,SL,N>: From<&'r Vector<'b,SL,N,BE>> {
@@ -1330,58 +1300,31 @@ impl<'a,BE,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,BE>
 
     #[inline(always)]
     fn mul(self, rhs: SR) -> Self::Output {
-        unsafe { self.backend.scalarmul_vector(rhs,(&self).into()).bind::<BE>().unwrap() }
-    }
-}
-/*
-impl<'a,const N: usize> Mul<f32> for Vector<'a,f32,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<f32,f32,f32>,
-          f32: IsScaler,
-          (f32,f32,f32): SupportedOperation<Kind=Homogeneous> {
-    type Output = AccVector<f32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: f32) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_vector(rhs, (&self).into()).bind_auto().unwrap()
-            },
-        }
+        unsafe { self.backend.scalarmul_vector((&self).into(),rhs).bind::<BE>().unwrap() }
     }
 }
 impl<'a,BE,const N: usize> Mul<f32> for Vector<'a,f32,N,BE>
-    where BE: Backend + SimdScalarMulVector<f32,f32,f32> {
+    where BE: Backend + SimdScalarMulVector<f32,f32,f32>,
+          f32: IsScaler,
+          (f32,f32,f32): SupportedOperation {
     type Output = AccVector<f32,N,BE>;
 
     #[inline(always)]
     fn mul(self, rhs: f32) -> Self::Output {
-        unsafe { self.backend.scalarmul_vector(rhs, (&self).into()).bind::<BE>().unwrap() }
-    }
-}
-impl<'a,const N: usize> Mul<f64> for Vector<'a,f64,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<f64,f64,f64> {
-    type Output = AccVector<f64,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: f64) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_vector(rhs, (&self).into()).bind_auto().unwrap()
-            },
-        }
+        unsafe { self.backend.scalarmul_vector((&self).into(),rhs).bind::<BE>().unwrap() }
     }
 }
 impl<'a,BE,const N: usize> Mul<f64> for Vector<'a,f64,N,BE>
-    where BE: Backend + SimdScalarMulVector<f64,f64,f64> {
+    where BE: Backend + SimdScalarMulVector<f64,f64,f64>,
+          f64: IsScaler,
+          (f64,f64,f64): SupportedOperation {
     type Output = AccVector<f64,N,BE>;
 
     #[inline(always)]
     fn mul(self, rhs: f64) -> Self::Output {
-        unsafe { self.backend.scalarmul_vector(rhs,(&self).into()).bind::<BE>().unwrap() }
+        unsafe { self.backend.scalarmul_vector((&self).into(),rhs).bind::<BE>().unwrap() }
     }
 }
-
- */
 impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for AccVector<SL,N,BE>
     where BE: Backend,
           for<'b> Vector<'b,SL,N,BE>: From<&'b AccVector<SL,N,BE>>,

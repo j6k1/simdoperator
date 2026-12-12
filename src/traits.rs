@@ -205,6 +205,13 @@ pub trait SimdQueryAssignVector<SL,SR,OP,K> {
     /// * `r` - Right hand side
     unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:&OP);
 }
+/// A trait that applies operators to vectors along with scalar values
+pub trait SimdScalarQueryVector<SL,SR,SO,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn scalar_query_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, operator:&OP) -> OwnedVector<SO,N>;
+}
 /// The trait of applying operators to vectors loaded with LoadSeqThe trait of applying operators to vectors loaded with LoadSeq
 pub trait SimdQueryVectorLoadSeq<SL,SR,SO,OP> {
     ///
@@ -306,7 +313,7 @@ pub trait SimdScalarMulVector<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left hand side of the Mul
     /// * `r` - Right hand side of the Mul
-    unsafe fn scalarmul_vector<'a,'b,const N: usize>(&self, l:SL, r:VectorView<'b,SR,N>) -> OwnedVector<SO,N>;
+    unsafe fn scalarmul_vector<const N: usize>(&self, l:VectorView<'_,SL,N>, r: SR) -> OwnedVector<SO,N>;
 }
 pub trait SimdScalarMulVectorInto<SL,SR,SO> {
     ///

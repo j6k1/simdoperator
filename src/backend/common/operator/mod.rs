@@ -3,10 +3,9 @@
 use std::marker::PhantomData;
 use std::ops::{Add, Mul, Sub};
 use crate::backend::common::Backend;
-use crate::traits::{NativeBackend, SimdAdd, SimdBinaryOperator, SimdMul, SimdPartialOperator, SimdReg, SimdSub};
+use crate::traits::{NativeBackend, SimdAdd, SimdBinaryOperator, SimdMul, SimdPartialOperator, SimdReg, SimdSplat, SimdSub, SimdUnaryOperator};
 pub mod query;
 
-/// A type representing an operator that performs addition in the SIMD registers
 pub struct SimdAddOperator<SL,SR,SO,BE>
     where BE: Backend + NativeBackend +
               SimdReg<SL> +
@@ -203,6 +202,83 @@ impl<BE,SL,SR,SO> SimdPartialOperator<BE> for SimdMulOperator<SL,SR,SO,BE>
               SimdReg<SO> +
               SimdMul<SL,SR,SO>,
       SO: From<SL> + From<SR> + Mul<SO,Output=SO> {
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP {
+        f(self)
+    }
+}
+/// A type representing an operator that performs scalar addition on SIMD registers
+pub struct SimdScalarMulOperator<SL,SR,SO,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<SL> +
+              SimdReg<SR> +
+              SimdReg<SO> +
+              SimdMul<SL,SR,SO,Rhs=<BE as SimdReg<SR>>::Reg> +
+              SimdSplat<SR>,
+          SR: Copy {
+    sl:PhantomData<SL>,
+    so:PhantomData<SO>,
+    value: <BE as SimdMul<SL,SR,SO>>::Rhs,
+    sv:SR,
+    backend: BE
+}
+impl<SL,SR,SO,BE> SimdScalarMulOperator<SL,SR,SO,BE>
+    where BE: Backend + NativeBackend + Clone +
+              SimdReg<SL> +
+              SimdReg<SR> +
+              SimdReg<SO> +
+              SimdMul<SL,SR,SO,Rhs=<BE as SimdReg<SR>>::Reg> +
+              SimdSplat<SR>,
+          SR: Copy {
+    #[inline(always)]
+    pub fn new(backend:&BE,r:SR) -> Self {
+        Self {
+            sl:PhantomData,
+            so:PhantomData,
+            value:unsafe { backend.splat(r) },
+            sv:r,
+            backend:backend.clone()
+        }
+    }
+}
+impl<BE,SL,SR,SO> SimdUnaryOperator<BE,SL> for SimdScalarMulOperator<SL,SR,SO,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<SL> +
+              SimdReg<SR> +
+              SimdReg<SO> +
+              SimdMul<SL,SR,SO,Rhs=<BE as SimdReg<SR>>::Reg> +
+              SimdSplat<SR>,
+          SR: Copy,
+          <BE as SimdMul<SL,SR,SO>>::Output: Copy,
+          SO: From<SL> + From<SR> + Mul<SO,Output=SO> + Copy {
+    type Input = <BE as SimdMul<SL,SR,SO>>::Lhs;
+    type Output = <BE as SimdMul<SL,SR,SO>>::Output;
+    type ScalarOutput = SO;
+
+    #[inline(always)]
+    fn apply_lanes(&self, l: Self::Input) -> Self::Output {
+        unsafe { self.backend.mul(l,self.value) }
+    }
+
+    #[inline(always)]
+    fn apply_scalar(&self, i: SL) -> SO {
+        SO::from(i) * SO::from(self.sv)
+    }
+
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdUnaryOperator<BE,SL> {
+        f(self)
+    }
+}
+impl<BE,SL,SR,SO> SimdPartialOperator<BE> for SimdScalarMulOperator<SL,SR,SO,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<SL> +
+              SimdReg<SR> +
+              SimdReg<SO> +
+              SimdMul<SL,SR,SO,Rhs=<BE as SimdReg<SR>>::Reg> +
+              SimdSplat<SR>,
+          SR: Copy,
+          SO: From<SL> + From<SR> + Mul<SO,Output=SO> {
     #[inline(always)]
     fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP {
         f(self)
