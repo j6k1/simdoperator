@@ -7,7 +7,7 @@ use crate::backend::autoselect::{AutoSelect, SelectedBackend};
 use crate::backend::avx2::Avx2;
 use crate::error::{InstantiationError, TryFromSliceError};
 use crate::backend::common::{Backend, Extent};
-use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScaler, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector};
+use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScaler, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
 use crate::traits::private::BindBackendBase;
 
 pub mod backend;
@@ -1281,12 +1281,13 @@ impl<'a,T,BE,const N: usize> Sub<Vector<'a,T,N,BE>> for AccVector<T,N,BE>
         Vector::<T,N,BE>::from(&self) - rhs
     }
 }
-impl<'a,const N: usize> Mul<Vector<'a,i8,N,AutoSelect>> for Vector<'a,i8,N,AutoSelect>
-    where Avx2: Backend + SimdMulVector<i8,i8,i32> {
+impl<'a,SL,SR,const N: usize> Mul<Vector<'a,SR,N,AutoSelect>> for Vector<'a,SL,N,AutoSelect>
+    where Avx2: Backend + SimdMulVector<SL,SR,i32>,
+          (SL,SR,i32): SupportedOperation {
     type Output = AccVector<i32,N,AutoSelect>;
 
     #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i8,N,AutoSelect>) -> Self::Output {
+    fn mul(self, rhs: Vector<'a,SR,N,AutoSelect>) -> Self::Output {
         match self.backend.selected {
             SelectedBackend::Avx2(ref backend) => unsafe {
                 backend.mul_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
@@ -1294,65 +1295,25 @@ impl<'a,const N: usize> Mul<Vector<'a,i8,N,AutoSelect>> for Vector<'a,i8,N,AutoS
         }
     }
 }
-impl<'a,BE,const N: usize> Mul<Vector<'a,i8,N,BE>> for Vector<'a,i8,N,BE>
-    where BE: Backend + SimdMulVector<i8,i8,i32> {
+impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for Vector<'a,SL,N,BE>
+    where BE: Backend + NativeBackend + SimdMulVector<SL,SR,i32>,
+          (SL,SR,i32): SupportedOperation {
     type Output = AccVector<i32,N,BE>;
 
     #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i8,N,BE>) -> Self::Output {
+    fn mul(self, rhs: Vector<'a,SR,N,BE>) -> Self::Output {
         unsafe { self.backend.mul_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,const N: usize> Mul<Vector<'a,i16,N,AutoSelect>> for Vector<'a,i16,N,AutoSelect>
-    where Avx2: Backend + SimdMulVector<i16,i16,i32> {
+impl<'a,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,AutoSelect>
+    where Avx2: Backend + SimdScalarMulVector<SR,SL,i32>,
+          SR: IsScaler,
+          (SL,SR,i32): SupportedOperation,
+          for<'b,'r> VectorView<'b,SL,N>: From<&'r Vector<'b,SL,N,AutoSelect>> {
     type Output = AccVector<i32,N,AutoSelect>;
 
     #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i16,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,BE,const N: usize> Mul<Vector<'a,i16,N,BE>> for Vector<'a,i16,N,BE>
-    where BE: Backend + SimdMulVector<i16,i16,i32> {
-    type Output = AccVector<i32,N,BE>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i16,N,BE>) -> Self::Output {
-        unsafe { self.backend.mul_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
-    }
-}
-impl<'a,const N: usize> Mul<Vector<'a,i32,N,AutoSelect>> for Vector<'a,i32,N,AutoSelect>
-    where Avx2: Backend + SimdMulVector<i32,i32,i32> {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i32,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,BE,const N: usize> Mul<Vector<'a,i32,N,BE>> for Vector<'a,i32,N,BE>
-    where BE: Backend + SimdMulVector<i32,i32,i32> {
-    type Output = AccVector<i32,N,BE>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i32,N,BE>) -> Self::Output {
-        unsafe { self.backend.mul_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
-    }
-}
-impl<'a,const N: usize> Mul<i8> for Vector<'a,i8,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<i8,i8,i32> {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: i8) -> Self::Output {
+    fn mul(self, rhs: SR) -> Self::Output {
         match self.backend.selected {
             SelectedBackend::Avx2(ref backend) => unsafe {
                 backend.scalarmul_vector(rhs,(&self).into()).bind_auto().unwrap()
@@ -1360,52 +1321,23 @@ impl<'a,const N: usize> Mul<i8> for Vector<'a,i8,N,AutoSelect>
         }
     }
 }
-impl<'a,BE,const N: usize> Mul<i8> for Vector<'a,i8,N,BE>
-    where BE: Backend + SimdScalarMulVector<i8,i8,i32> {
+impl<'a,BE,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,BE>
+    where BE: Backend + NativeBackend + SimdScalarMulVector<SR,SL,i32>,
+          SR: IsScaler,
+          (SL,SR,i32): SupportedOperation,
+          for<'b,'r> VectorView<'b,SL,N>: From<&'r Vector<'b,SL,N,BE>> {
     type Output = AccVector<i32,N,BE>;
 
     #[inline(always)]
-    fn mul(self, rhs: i8) -> Self::Output {
+    fn mul(self, rhs: SR) -> Self::Output {
         unsafe { self.backend.scalarmul_vector(rhs,(&self).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,const N: usize> Mul<i16> for Vector<'a,i16,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<i16,i16,i32> {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: i16) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_vector(rhs, (&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,const N: usize> Mul<i32> for Vector<'a,i32,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<i32,i32,i32> {
-    type Output = AccVector<i32,N,AutoSelect>;
-
-    #[inline(always)]
-    fn mul(self, rhs: i32) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_vector(rhs, (&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,BE,const N: usize> Mul<i32> for Vector<'a,i32,N,BE>
-    where BE: Backend + SimdScalarMulVector<i32,i32,i32> {
-    type Output = AccVector<i32,N,BE>;
-
-    #[inline(always)]
-    fn mul(self, rhs: i32) -> Self::Output {
-        unsafe { self.backend.scalarmul_vector(rhs, (&self).into()).bind::<BE>().unwrap() }
-    }
-}
+/*
 impl<'a,const N: usize> Mul<f32> for Vector<'a,f32,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulVector<f32,f32,f32> {
+    where Avx2: Backend + SimdScalarMulVector<f32,f32,f32>,
+          f32: IsScaler,
+          (f32,f32,f32): SupportedOperation<Kind=Homogeneous> {
     type Output = AccVector<f32,N,AutoSelect>;
 
     #[inline(always)]
@@ -1448,37 +1380,17 @@ impl<'a,BE,const N: usize> Mul<f64> for Vector<'a,f64,N,BE>
         unsafe { self.backend.scalarmul_vector(rhs,(&self).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,BE,const N: usize> Mul<Vector<'a,i8,N,BE>> for AccVector<i8,N,BE>
+
+ */
+impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for AccVector<SL,N,BE>
     where BE: Backend,
-          for<'b> Vector<'b,i8,N,BE>: From<&'b AccVector<i8,N,BE>>,
-          for<'b> Vector<'b,i8,N,BE>: Mul<Vector<'b,i8,N,BE>,Output = AccVector<i32,N,BE>> {
+          for<'b> Vector<'b,SL,N,BE>: From<&'b AccVector<SL,N,BE>>,
+          for<'b> Vector<'b,SL,N,BE>: Mul<Vector<'b,SR,N,BE>,Output = AccVector<i32,N,BE>> {
     type Output = AccVector<i32,N,BE>;
 
     #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i8,N,BE>) -> Self::Output {
-        Vector::<i8,N,BE>::from(&self) * rhs
-    }
-}
-impl<'a,BE,const N: usize> Mul<Vector<'a,i16,N,BE>> for AccVector<i16,N,BE>
-    where BE: Backend,
-          for<'b> Vector<'b,i16,N,BE>: From<&'b AccVector<i16,N,BE>>,
-          for<'b> Vector<'b,i16,N,BE>: Mul<Vector<'b,i16,N,BE>,Output = AccVector<i32,N,BE>> {
-    type Output = AccVector<i32,N,BE>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i16,N,BE>) -> Self::Output {
-        Vector::<i16,N,BE>::from(&self) * rhs
-    }
-}
-impl<'a,BE,const N: usize> Mul<Vector<'a,i32,N,BE>> for AccVector<i32,N,BE>
-    where BE: Backend,
-          for<'b> Vector<'b,i32,N,BE>: From<&'b AccVector<i32,N,BE>>,
-          for<'b> Vector<'b,i32,N,BE>: Mul<Vector<'b,i32,N,BE>,Output = AccVector<i32,N,BE>> {
-    type Output = AccVector<i32,N,BE>;
-
-    #[inline(always)]
-    fn mul(self, rhs: Vector<'a,i32,N,BE>) -> Self::Output {
-        Vector::<i32,N,BE>::from(&self) * rhs
+    fn mul(self, rhs: Vector<'a,SR,N,BE>) -> Self::Output {
+        Vector::<SL,N,BE>::from(&self) * rhs
     }
 }
 impl<'a,BE,const N: usize> Mul<Vector<'a,f32,N,BE>> for AccVector<f32,N,BE>

@@ -190,15 +190,15 @@ pub trait SimdResolveUnaryOperator<OP,SI,SO>
     fn resolve_operator(&self,operator:&OP) -> Self::NativeOperator;
 }
 /// The trait to apply operators to vectors
-pub trait SimdQueryVector<T,OP> {
+pub trait SimdQueryVector<SL,SR,SO,OP,K> {
     ///
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn query_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,T,N>, r:VectorView<'b,T,N>,operator:&OP) -> OwnedVector<T,N>;
+    unsafe fn query_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:&OP) -> OwnedVector<SO,N>;
 }
 /// A trait that applies operators to vectors in-place
-pub trait SimdQueryAssignVector<SL,SR,OP> {
+pub trait SimdQueryAssignVector<SL,SR,OP,K> {
     ///
     /// # Arguments
     /// * `l` - Left hand side
@@ -516,7 +516,7 @@ pub trait SimdLinearCombination<SL,SR,C> {
     );
 }
 /// LinearCombinationKernel
-pub trait SimdLinearCombinationKernel<SL,SR,C> {
+pub trait SimdLinearCombinationKernel<SL,SR,C,K> {
     /// LinearCombination kernel
     /// # Arguments
     /// * `lines` - Lines to combine
@@ -784,10 +784,11 @@ pub(crate) mod private {
 /// A feature that converts and returns a backend-independent type into a type bound to a specific backend
 pub trait BindBackend: BindBackendBase {
 }
-/// Trait Implemented when multiplication is supported
-pub trait SupportMul<K> {}
-/// Trait Implemented when addition is supported
-pub trait SupportAdd<K> {}
+/// Trait Implemented when operation is supported
+pub trait SupportedOperation {
+    /// Kind of operation
+    type Kind;
+}
 pub trait LinearCombination<R,C> {
     fn linear_combination<'b>(&mut self, lines: &'b [(R,C)]);
 }
