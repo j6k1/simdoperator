@@ -1075,13 +1075,12 @@ impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
               SimdReg<SR> +
               SimdLanes<SL> +
               SimdRows<SL> +
-              SimdMul<SL,SR,SL,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg> +
+              SimdMul<SL,SR,SL,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg,Output=<Self as SimdReg<SL>>::Reg> +
               SimdLoad<SL> +
               SimdLoad<SR> +
-              SimdStoreSeq<SL,<Self as SimdMul<SL,SR,SL>>::Output>,
+              SimdStore<SL>,
           SL: Mul<SR,Output=SL> + Copy,
           SR: Copy,
-          <Self as SimdMul<SL,SR,SL>>::Output: Copy,
           (SL,SR,SL): SupportedOperation<Kind=Homogeneous> {
     #[inline(always)]
     unsafe fn mul_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
@@ -1099,7 +1098,7 @@ impl<SL,SR,BE> SimdMulAssignVector<SL,SR> for BE
 
                 let prod = self.mul(ra,rb);
 
-                self.store_seq(cl.as_mut_ptr(),prod);
+                self.store(cl.as_mut_ptr(),prod);
             }
 
             if N % <Self as SimdLanes<SL>>::LANES != 0 {

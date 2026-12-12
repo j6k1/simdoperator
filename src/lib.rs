@@ -1358,35 +1358,11 @@ impl<'a,BE,const N: usize> Mul<Vector<'a,f64,N,BE>> for AccVector<f64,N,BE>
         Vector::<f64,N,BE>::from(&self) * rhs
     }
 }
-impl<'a,const N: usize> MulAssign<Vector<'a,i32,N,AutoSelect>> for VectorMut<'a,i32,N,AutoSelect>
-    where Avx2: Backend + SimdMulAssignVector<i32,i32> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: Vector<'a,i32,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_assign_vector(self.into(), (&rhs).into())
-            },
-        }
-    }
-}
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,i32,N,BE>> for VectorMut<'a,i32,N,BE>
     where BE: Backend + SimdMulAssignVector<i32,i32> {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: Vector<'a,i32,N,BE>) {
         unsafe { rhs.backend.mul_assign_vector(self.into(), (&rhs).into()) }
-    }
-}
-impl<'a,const N: usize> MulAssign<i32> for VectorMut<'a,i32,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulAssignVector<i32,i32> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: i32) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_assign_vector(rhs, self.into())
-            },
-        }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<i32> for VectorMut<'a,i32,N,BE>
@@ -1395,19 +1371,6 @@ impl<'a,BE,const N: usize> MulAssign<i32> for VectorMut<'a,i32,N,BE>
     fn mul_assign(&mut self, rhs: i32) {
         let backend = self.backend.clone();
         unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
-    }
-}
-impl<'a,const N: usize> MulAssign<Vector<'a,f32,N,AutoSelect>> for VectorMut<'a,f32,N,AutoSelect>
-    where Avx2: Backend + SimdMulAssignVector<f32,f32> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: Vector<'a,f32,N,AutoSelect>) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_assign_vector(self.into(), (&rhs).into())
-            },
-        }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f32,N,BE>> for VectorMut<'a,f32,N,BE>
@@ -1419,19 +1382,6 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,f32,N,BE>> for VectorMut<'a,f32,N
         unsafe { backend.mul_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,const N: usize> MulAssign<f32> for VectorMut<'a,f32,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulAssignVector<f32,f32> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: f32) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_assign_vector(rhs, self.into())
-            },
-        }
-    }
-}
 impl<'a,BE,const N: usize> MulAssign<f32> for VectorMut<'a,f32,N,BE>
     where BE: Backend + SimdScalarMulAssignVector<f32,f32> + Clone {
     #[inline(always)]
@@ -1439,19 +1389,6 @@ impl<'a,BE,const N: usize> MulAssign<f32> for VectorMut<'a,f32,N,BE>
         let backend = self.backend.clone();
 
         unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
-    }
-}
-impl<'a,const N: usize> MulAssign<Vector<'a,f64,N,AutoSelect>> for VectorMut<'a,f64,N,AutoSelect>
-    where Avx2: Backend + SimdMulAssignVector<f64,f64> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: Vector<'a,f64,N,AutoSelect>) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_assign_vector(self.into(), (&rhs).into())
-            },
-        }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N,BE>
@@ -1463,19 +1400,6 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N
         unsafe { backend.mul_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,const N: usize> MulAssign<f64> for VectorMut<'a,f64,N,AutoSelect>
-    where Avx2: Backend + SimdScalarMulAssignVector<f64,f64> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: f64) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_assign_vector(rhs,self.into())
-            },
-        }
-    }
-}
 impl<'a,BE,const N: usize> MulAssign<f64> for VectorMut<'a,f64,N,BE>
     where BE: Backend + SimdScalarMulAssignVector<f64,f64> + Clone {
     #[inline(always)]
@@ -1485,40 +1409,15 @@ impl<'a,BE,const N: usize> MulAssign<f64> for VectorMut<'a,f64,N,BE>
         unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
     }
 }
-impl<'a,SL,SR,const N: usize> MulAssign<Vector<'a,SR,N,AutoSelect>> for AccVector<SL,N,AutoSelect>
-    where Avx2: Backend + SimdMulAssignVector<SL,SR> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: Vector<'a,SR,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.mul_assign_vector(self.into(), (&rhs).into())
-            },
-        }
-    }
-}
 impl<'a,SL,SR,BE,const N: usize> MulAssign<Vector<'a,SR,N,BE>> for AccVector<SL,N,BE>
-    where BE: Backend + NativeBackend + SimdMulAssignVector<SL,SR> {
+    where BE: Backend + SimdMulAssignVector<SL,SR> {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: Vector<'a,SR,N,BE>) {
         unsafe { rhs.backend.mul_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,SL,SR,const N: usize> MulAssign<SR> for AccVector<SL,N,AutoSelect>
-    where SR: IsScaler,
-          Avx2: Backend + SimdScalarMulAssignVector<SR,SL> {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: SR) {
-        let selected = self.backend.selected_backend();
-
-        match selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.scalarmul_assign_vector(rhs, self.into())
-            },
-        }
-    }
-}
 impl<'a,SL,SR,BE,const N: usize> MulAssign<SR> for AccVector<SL,N,BE>
-    where BE: Backend + NativeBackend + SimdScalarMulAssignVector<SR,SL> + Clone,
+    where BE: Backend + SimdScalarMulAssignVector<SR,SL> + Clone,
           SR: IsScaler {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: SR) {

@@ -124,6 +124,21 @@ impl SimdReg<f64> for Avx2 {
     type Bits = i64;
     type ShiftWidth = __m256i;
 }
+impl FoldRegs<i32,Avx2> for __m256i where Avx2: SimdReg<i32,Reg=__m256i> {
+    fn fold(&self, _: &Avx2) -> <Avx2 as SimdReg<i32>>::Reg {
+        *self
+    }
+}
+impl FoldRegs<f32,Avx2> for __m256 where Avx2: SimdReg<f32,Reg=__m256> {
+    fn fold(&self, _: &Avx2) -> <Avx2 as SimdReg<f32>>::Reg {
+        *self
+    }
+}
+impl FoldRegs<f64,Avx2> for __m256d where Avx2: SimdReg<f64,Reg=__m256d> {
+    fn fold(&self, _: &Avx2) -> <Avx2 as SimdReg<f64>>::Reg {
+        *self
+    }
+}
 const BS: usize = 32;
 #[repr(align(32))]
 pub struct AlignedAvx2Buffer([MaybeUninit<u8>; BS]);
@@ -905,31 +920,31 @@ impl SimdMul<i16,i16,i32> for Avx2 where Self: SimdReg<i16> + SimdReg<i32> {
 impl SimdMul<i32,i32,i32> for Avx2 where Self: SimdReg<i32> {
     type Lhs = <Self as SimdReg<i32>>::Reg;
     type Rhs = <Self as SimdReg<i32>>::Reg;
-    type Output = Regs<<Self as SimdReg<i32>>::Reg,1>;
+    type Output = <Self as SimdReg<i32>>::Reg;
 
     #[target_feature(enable = "avx2")]
-    unsafe fn mul(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> Regs<<Self as SimdReg<i32>>::Reg,1> {
-        Regs::new([_mm256_mullo_epi32(l, r)])
+    unsafe fn mul(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg) -> <Self as SimdReg<i32>>::Reg {
+        _mm256_mullo_epi32(l, r)
     }
 }
 impl SimdMul<f32,f32,f32> for Avx2 where Self: SimdReg<f32> {
     type Lhs = <Self as SimdReg<f32>>::Reg;
     type Rhs = <Self as SimdReg<f32>>::Reg;
-    type Output = Regs<<Self as SimdReg<f32>>::Reg,1>;
+    type Output = <Self as SimdReg<f32>>::Reg;
 
     #[target_feature(enable = "avx2")]
-    unsafe fn mul(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> Regs<<Self as SimdReg<f32>>::Reg,1> {
-        Regs::new([_mm256_mul_ps(l, r)])
+    unsafe fn mul(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg) -> <Self as SimdReg<f32>>::Reg {
+        _mm256_mul_ps(l, r)
     }
 }
 impl SimdMul<f64,f64,f64> for Avx2 where Self: SimdReg<f64> {
     type Lhs = <Self as SimdReg<f64>>::Reg;
     type Rhs = <Self as SimdReg<f64>>::Reg;
-    type Output = Regs<<Self as SimdReg<f64>>::Reg,1>;
+    type Output = <Self as SimdReg<f64>>::Reg;
 
     #[target_feature(enable = "avx2")]
-    unsafe fn mul(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> Regs<<Self as SimdReg<f64>>::Reg,1> {
-        Regs::new([_mm256_mul_pd(l, r)])
+    unsafe fn mul(&self, l: <Self as SimdReg<f64>>::Reg, r: <Self as SimdReg<f64>>::Reg) -> <Self as SimdReg<f64>>::Reg {
+        _mm256_mul_pd(l, r)
     }
 }
 impl SimdSplat<i8> for Avx2 where Self: SimdReg<i8> {
@@ -1461,7 +1476,7 @@ impl SimdMulAdd<i32,i32,i32> for Avx2
     #[target_feature(enable = "avx2")]
     unsafe fn mul_add(&self, l: <Self as SimdReg<i32>>::Reg, r: <Self as SimdReg<i32>>::Reg,
                acc: Self::Acc) -> Self::Acc {
-        let &[r] = unsafe { <Self as SimdMul<i32,i32,i32>>::mul(self,l,r) }.as_ref();
+        let r = unsafe { <Self as SimdMul<i32,i32,i32>>::mul(self,l,r) };
 
         let &[acc] = acc.as_ref();
 
@@ -1469,18 +1484,16 @@ impl SimdMulAdd<i32,i32,i32> for Avx2
     }
 }
 impl SimdMulAdd<f32,f32,f32> for Avx2 {
-    type Acc = Regs<<Self as SimdReg<f32>>::Reg,1>;
+    type Acc = <Self as SimdReg<f32>>::Reg;
     #[target_feature(enable = "avx2")]
     unsafe fn zero_acc(&self) -> <Self as SimdMul<f32, f32, f32>>::Output {
-        Regs::new([unsafe { <Self as SimdZero<f32>>::zero() }])
+        unsafe { <Self as SimdZero<f32>>::zero() }
     }
     #[target_feature(enable = "avx2")]
     unsafe fn mul_add(&self, l: <Self as SimdReg<f32>>::Reg, r: <Self as SimdReg<f32>>::Reg,
                acc:Self::Acc) -> Self::Acc {
-        let &[acc] = acc.as_ref();
-
         unsafe {
-            Regs::new([_mm256_fmadd_ps(l,r,acc)])
+            _mm256_fmadd_ps(l,r,acc)
         }
     }
 }
