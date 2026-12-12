@@ -2667,10 +2667,10 @@ pub enum Widen {}
 /// Operations Narrow Output
 pub enum Narrow {}
 impl SupportedOperation for (i8, i8, i32) {
-    type Kind = Homogeneous;
+    type Kind = Widen;
 }
 impl SupportedOperation for (i16, i16, i32) {
-    type Kind = Homogeneous;
+    type Kind = Widen;
 }
 impl<T> SupportedOperation for (T, T, T) {
     type Kind = Homogeneous;
