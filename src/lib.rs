@@ -1370,7 +1370,7 @@ impl<'a,BE,const N: usize> MulAssign<i32> for VectorMut<'a,i32,N,BE>
     #[inline(always)]
     fn mul_assign(&mut self, rhs: i32) {
         let backend = self.backend.clone();
-        unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
+        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f32,N,BE>> for VectorMut<'a,f32,N,BE>
@@ -1388,7 +1388,7 @@ impl<'a,BE,const N: usize> MulAssign<f32> for VectorMut<'a,f32,N,BE>
     fn mul_assign(&mut self, rhs: f32) {
         let backend = self.backend.clone();
 
-        unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
+        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N,BE>
@@ -1406,7 +1406,7 @@ impl<'a,BE,const N: usize> MulAssign<f64> for VectorMut<'a,f64,N,BE>
     fn mul_assign(&mut self, rhs: f64) {
         let backend = self.backend.clone();
 
-        unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
+        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
 impl<'a,SL,SR,BE,const N: usize> MulAssign<Vector<'a,SR,N,BE>> for AccVector<SL,N,BE>
@@ -1417,12 +1417,12 @@ impl<'a,SL,SR,BE,const N: usize> MulAssign<Vector<'a,SR,N,BE>> for AccVector<SL,
     }
 }
 impl<'a,SL,SR,BE,const N: usize> MulAssign<SR> for AccVector<SL,N,BE>
-    where BE: Backend + SimdScalarMulAssignVector<SR,SL> + Clone,
+    where BE: Backend + SimdScalarMulAssignVector<SL,SR> + Clone,
           SR: IsScaler {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: SR) {
         let backend = self.backend.clone();
-        unsafe { backend.scalarmul_assign_vector(rhs,self.into()) }
+        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
 impl<'a,T,const N: usize> BitXor<Vector<'a,<T as BitsBitXor>::Bits,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>

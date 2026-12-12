@@ -305,7 +305,7 @@ pub trait SimdScalarMulAssignVector<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the Mul
     /// * `r` - Right hand side of the Mul
-    unsafe fn scalarmul_assign_vector<'a,const N: usize>(&self, l:SL, r:VectorMutView<'a,SR,N>);
+    unsafe fn scalarmul_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:SR);
 }
 /// Multiply each element of the vector by a scalar value
 pub trait SimdScalarMulVector<SL,SR,SO> {

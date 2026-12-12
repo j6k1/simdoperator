@@ -3,8 +3,8 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
-use crate::traits::{BinaryOperator, NativeBackend, SimdCombinationQueryVector, SimdMulVector, SimdScalarMulVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
-use crate::{OwnedVector, VectorView};
+use crate::traits::{BinaryOperator, NativeBackend, SimdCombinationQueryVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
+use crate::{OwnedVector, VectorMutView, VectorView};
 
 /// The selected backend.
 #[derive(Clone)]
@@ -91,6 +91,16 @@ impl<SL,SR,SO> SimdScalarMulVector<SL,SR,SO> for AutoSelect
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.scalarmul_vector(l,r) }
+            }
+        }
+    }
+}
+impl<SL,SR> SimdScalarMulAssignVector<SL,SR> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdScalarMulAssignVector<SL,SR> {
+    unsafe fn scalarmul_assign_vector<'a, const N: usize>(&self, l: VectorMutView<'a, SL, N>, r: SR) {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.scalarmul_assign_vector(l, r) }
             }
         }
     }
