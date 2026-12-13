@@ -6,7 +6,7 @@ use std::mem::MaybeUninit;
 use std::ops::{Add, AddAssign, Mul};
 use std::ptr::copy_nonoverlapping;
 use crate::backend::common::{mm_shuffle, Backend, Regs, Extent, AddOperator, ShrOperator, DemoteOperator, ScalarAddOperator, UnaryInputOperator};
-use crate::traits::{SimdCols, SimdDot, SimdHSum, SimdLanes, SimdLoad, SimdMask, SimdMatMul, SimdMatVec, SimdMulAdd, SimdPartialDot, SimdReg, SimdRows, SimdStore, SimdTranspose, SimdVMat, SimdZero, SimdAdd, SimdSub, SimdMul, SimdPromote, SimdScalarMul, SimdSplat, SimdBitOr, SimdBitAnd, SimdReinterpret, SimdBitXor, SimdBitNot, BitsBitAnd, BitsBitOr, BitsBitXor, SimdShl, SimdShr, SimdDemote, SimdConvert, FoldRegs, SimdShiftWidth, NativeBackend, SimdDotKernel, SimdMatMulKernel, SimdAddVector, SimdQueryVector, SimdMapVMat, Mapper, SimdResolveBinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdBinaryOperator, SimdCombinationQueryVector, SimdLoadAligned, SimdStoreAligned, SimdRegBuf, SimdLinearCombination, SimdLinearCombinationKernel, SimdAddAssignVector, SimdQueryAssignVector, SimdUnaryCombinationQueryVector, SimdUnaryOperator, SimdResolveUnaryOperator, SimdResolvePartialUnaryOperator, ToSimdUnaryOperator, BinaryOperator, UnaryOperator, SupportedOperation, SimdSubVector, SimdMulVector, SimdScalarMulVector, SimdScalarQueryVector, SimdScalarMulAssignVector, SimdScalarQueryAssignVector, SimdMulAssignVector, SimdScalarQueryVectorInto, SimdScalarMulVectorInto, SimdScalarMulAssignMatrix, SimdScalarQueryAssignMatrix, SimdScalarMulMatrix, SimdScalarQueryMatrix};
+use crate::traits::{SimdCols, SimdDot, SimdHSum, SimdLanes, SimdLoad, SimdMask, SimdMatMul, SimdMatVec, SimdMulAdd, SimdPartialDot, SimdReg, SimdRows, SimdStore, SimdTranspose, SimdVMat, SimdZero, SimdAdd, SimdSub, SimdMul, SimdPromote, SimdScalarMul, SimdSplat, SimdBitOr, SimdBitAnd, SimdReinterpret, SimdBitXor, SimdBitNot, BitsBitAnd, BitsBitOr, BitsBitXor, SimdShl, SimdShr, SimdDemote, SimdConvert, FoldRegs, SimdShiftWidth, NativeBackend, SimdDotKernel, SimdMatMulKernel, SimdAddVector, SimdQueryVector, SimdMapVMat, Mapper, SimdResolveBinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdBinaryOperator, SimdCombinationQueryVector, SimdLoadAligned, SimdStoreAligned, SimdRegBuf, SimdLinearCombination, SimdLinearCombinationKernel, SimdAddAssignVector, SimdQueryAssignVector, SimdUnaryCombinationQueryVector, SimdUnaryOperator, SimdResolveUnaryOperator, SimdResolvePartialUnaryOperator, ToSimdUnaryOperator, BinaryOperator, UnaryOperator, SupportedOperation, SimdSubVector, SimdMulVector, SimdScalarMulVector, SimdScalarQueryVector, SimdScalarMulAssignVector, SimdScalarQueryAssignVector, SimdMulAssignVector, SimdScalarQueryVectorInto, SimdScalarMulVectorInto, SimdScalarMulAssignMatrix, SimdScalarQueryAssignMatrix, SimdScalarMulMatrix, SimdScalarQueryMatrix, SimdSubAssignVector};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::backend::common::operator::query::{SimdQueryAddOperator, SimdQueryDemoteOperator, SimdQueryScalarAddOperator, SimdQueryShrOperator, SimdQueryUnaryInputOperator};
 use crate::backend::common::operator::{SimdAddOperator, SimdMulOperator, SimdScalarMulOperator, SimdSubOperator};
@@ -1643,6 +1643,15 @@ impl<SL,SR> SimdAddAssignVector<SL,SR> for Avx2
     #[target_feature(enable = "avx2")]
     unsafe fn add_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
         unsafe { <Self as SimdQueryAssignVector<SL,SR,SimdAddOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>>::query_assign_vector(self, l, r, &SimdAddOperator::new(self)) }
+    }
+}
+impl<SL,SR> SimdSubAssignVector<SL,SR> for Avx2
+    where Self: SimdSub<SL,SR,SL> +
+                SimdQueryAssignVector<SL,SR,SimdSubOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>,
+          (SL,SR,SL): SupportedOperation {
+    #[target_feature(enable = "avx2")]
+    unsafe fn sub_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
+        unsafe { <Self as SimdQueryAssignVector<SL,SR,SimdSubOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>>::query_assign_vector(self, l, r, &SimdSubOperator::new(self)) }
     }
 }
 impl<SL,SR> SimdMulAssignVector<SL,SR> for Avx2
