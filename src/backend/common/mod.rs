@@ -5,7 +5,7 @@ pub mod operator;
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::ops::{Add, AddAssign, Mul, Sub};
-use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdSubAssignVector, SimdShiftWidth, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector};
+use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdSubAssignVector, SimdShiftWidth, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector, SimdScalarQueryAssignVector};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
@@ -923,6 +923,67 @@ impl<SL,SR,SO,BE,OP> SimdScalarQueryVector<SL,SR,SO,OP,Widen> for BE
             }
 
             rs
+        }
+    }
+}
+impl<T,BE,OP> SimdScalarQueryAssignVector<T,T,OP,Homogeneous> for BE
+    where BE: Backend + NativeBackend +
+              SimdReg<T> +
+              SimdLanes<T> +
+              SimdCols<T> +
+              SimdLoad<T> +
+              SimdPartialLoad<T> +
+              SimdStore<T> +
+              SimdPartialStore<T>,
+          T: Default + Copy,
+          OP: SimdUnaryOperator<BE,T,Input=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg,ScalarOutput = T>,
+          (T,T,T): SupportedOperation<Kind=Homogeneous> {
+    #[inline(always)]
+    unsafe fn scalar_query_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a,T,N>,operator: &OP) {
+        let mut l = l;
+
+        let ref_l = l.as_mut();
+
+        unsafe {
+            {
+                let chunks_o = ref_l.chunks_exact_mut(<Self as SimdLanes<T>>::LANES * <Self as SimdCols<T>>::COLS);
+
+                for cl in chunks_o {
+                    for cl in cl.chunks_exact_mut(<Self as SimdLanes<T>>::LANES) {
+                        let rl = self.load(cl.as_ptr());
+
+                        let rr = operator.apply_lanes(rl);
+
+                        self.store(cl.as_mut_ptr(), rr);
+                    }
+                }
+            }
+
+            if N % (<Self as SimdLanes<T>>::LANES * <Self as SimdCols<T>>::COLS) != 0 {
+                {
+                    let chunks_o_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<T>>::LANES * <Self as SimdCols<T>>::COLS).into_remainder();
+
+                    for cl in chunks_o_remainder.chunks_exact_mut(<Self as SimdLanes<T>>::LANES) {
+                        let rl = self.load(cl.as_ptr());
+
+                        let rr = operator.apply_lanes(rl);
+
+                        self.store(cl.as_mut_ptr(), rr);
+                    }
+                }
+
+                {
+                    let ref_l = l.as_mut();
+
+                    let chunks_l_remainder = ref_l.chunks_exact_mut(<Self as SimdLanes<T>>::LANES).into_remainder();
+
+                    let rl = self.partial_load(chunks_l_remainder, N % <Self as SimdLanes<T>>::LANES);
+
+                    let rr = operator.apply_lanes(rl);
+
+                    self.partial_store(chunks_l_remainder,rr,N % <Self as SimdLanes<T>>::LANES);
+                }
+            }
         }
     }
 }
