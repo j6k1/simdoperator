@@ -212,6 +212,14 @@ pub trait SimdScalarQueryVector<SL,SR,SO,OP,K> {
     /// * `l` - Left hand side
     unsafe fn scalar_query_vector<const N: usize>(&self, l:VectorView<'_,SL,N>, operator:&OP) -> OwnedVector<SO,N>;
 }
+/// A trait to write the results of applying operators
+/// to vectors and scalar values to the specified buffer
+pub trait SimdScalarQueryVectorInto<SL,SR,SO,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn scalar_query_vector_into<'a,const N: usize>(&self, l:&VectorView<'_,SL,N>, acc:VectorMutView<'a,SO,N>,operator:&OP);
+}
 /// A trait that applies operators to vectors along with scalar values in-place
 pub trait SimdScalarQueryAssignVector<SL,SR,OP,K> {
     ///
@@ -327,7 +335,7 @@ pub trait SimdScalarMulVectorInto<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left hand side of the Mul
     /// * `r` - Right hand side of the Mul
-    unsafe fn scalarmul_vector_into<'a, const N: usize>(&self, l: SL, r: &VectorView<'a, SR, N>, o: VectorMutView<'a, SO, N>);
+    unsafe fn scalarmul_vector_into<'a, const N: usize>(&self, l: &VectorView<'_, SL, N>, r: SR, o: VectorMutView<'a, SO, N>);
 }
 /// Apply a bitwise XOR to each element of a Vector
 pub trait SimdBitXorVector<S>
