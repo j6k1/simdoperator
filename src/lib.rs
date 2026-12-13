@@ -1760,41 +1760,96 @@ impl<'a, BE, T, const N: usize, const M: usize> AddAssign<Matrix<'a,T,N,M,BE>> f
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for MatrixMut<'a,T,N,M,BE>
     where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
-          T: Copy + IsScalar,
-          for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut MatrixMut<'a,T,N,M,BE>> {
+          T: Copy + IsScalar {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
 
-        unsafe { backend.scalar_mul_assign_matrix(rhs,self.into()) }
+        unsafe { backend.scalar_mul_assign_matrix(self.into(),rhs) }
     }
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for AccMatrix<T,N,M,BE>
     where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
           T: Copy + IsScalar,
-          for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut AccMatrix<T,N,M,BE>>,
-          for<'b> MatrixView<'b,T,N,M>: From<&'b Matrix<'b,T,N,M,BE>> {
+          for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut AccMatrix<T,N,M,BE>> {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
 
-        unsafe { backend.scalar_mul_assign_matrix(rhs,self.into()) }
+        unsafe { backend.scalar_mul_assign_matrix(self.into(),rhs) }
     }
 }
-impl<'a,BE,SL,SR,const N: usize,const M: usize> Mul<SR> for Matrix<'a,SL,N,M,BE>
-    where BE: Backend + SimdScalarMulMatrix<SR,SL> + Clone,
-          SL: Copy + IsScalar,
-          SR: Copy + IsScalar,
-          <BE as SimdScalarMulMatrix<SR,SL>>::OutputScalar: 'static,
-          for<'b> MatrixView<'b,SL,N,M>: From<&'b Matrix<'b,SL,N,M,BE>> {
-    type Output = AccMatrix<<BE as SimdScalarMulMatrix<SR,SL>>::OutputScalar,N,M,BE>;
+impl<'a,BE,const N: usize,const M: usize> Mul<i32> for Matrix<'a,i32,N,M,BE>
+    where BE: Backend + SimdScalarMulMatrix<i32,i32,i32> + Clone,
+          <BE as SimdScalarMulMatrix<i32,i32,i32>>::OutputScalar: 'static {
+    type Output = AccMatrix<i32,N,M,BE>;
     #[inline(always)]
-    fn mul(self, rhs: SR) -> AccMatrix<<BE as SimdScalarMulMatrix<SR,SL>>::OutputScalar,N,M,BE> {
+    fn mul(self, rhs: i32) -> AccMatrix<i32,N,M,BE> {
         let mut acc = OwnedMatrix::default();
 
         let backend = self.backend.clone();
 
-        unsafe { backend.scalar_mul_matrix(rhs,(&self).into(),(&mut acc).into()) };
+        unsafe { backend.scalar_mul_matrix((&self).into(), rhs,(&mut acc).into()) };
+
+        acc.bind::<BE>().unwrap()
+    }
+}
+impl<'a,BE,const N: usize,const M: usize> Mul<f32> for Matrix<'a,f32,N,M,BE>
+    where BE: Backend + SimdScalarMulMatrix<f32,f32,f32> + Clone,
+          <BE as SimdScalarMulMatrix<f32,f32,f32>>::OutputScalar: 'static {
+    type Output = AccMatrix<f32,N,M,BE>;
+    #[inline(always)]
+    fn mul(self, rhs: f32) -> AccMatrix<f32,N,M,BE> {
+        let mut acc = OwnedMatrix::default();
+
+        let backend = self.backend.clone();
+
+        unsafe { backend.scalar_mul_matrix((&self).into(), rhs,(&mut acc).into()) };
+
+        acc.bind::<BE>().unwrap()
+    }
+}
+impl<'a,BE,const N: usize,const M: usize> Mul<f64> for Matrix<'a,f64,N,M,BE>
+    where BE: Backend + SimdScalarMulMatrix<f64,f64,f64> + Clone,
+          <BE as SimdScalarMulMatrix<f64,f64,f64>>::OutputScalar: 'static {
+    type Output = AccMatrix<f64,N,M,BE>;
+    #[inline(always)]
+    fn mul(self, rhs: f64) -> AccMatrix<f64,N,M,BE> {
+        let mut acc = OwnedMatrix::default();
+
+        let backend = self.backend.clone();
+
+        unsafe { backend.scalar_mul_matrix((&self).into(), rhs,(&mut acc).into()) };
+
+        acc.bind::<BE>().unwrap()
+    }
+}
+impl<'a,BE,const N: usize,const M: usize> Mul<i8> for Matrix<'a,i8,N,M,BE>
+    where BE: Backend + SimdScalarMulMatrix<i8,i8,i32> + Clone,
+          <BE as SimdScalarMulMatrix<i8,i8,i32>>::OutputScalar: 'static {
+    type Output = AccMatrix<i32,N,M,BE>;
+    #[inline(always)]
+    fn mul(self, rhs: i8) -> AccMatrix<i32,N,M,BE> {
+        let mut acc = OwnedMatrix::default();
+
+        let backend = self.backend.clone();
+
+        unsafe { backend.scalar_mul_matrix((&self).into(), rhs,(&mut acc).into()) };
+
+        acc.bind::<BE>().unwrap()
+    }
+}
+impl<'a,BE,const N: usize,const M: usize> Mul<i16> for Matrix<'a,i16,N,M,BE>
+where BE: Backend + SimdScalarMulMatrix<i16,i16,i32> + Clone,
+      <BE as SimdScalarMulMatrix<i16,i16,i32>>::OutputScalar: 'static {
+    type Output = AccMatrix<i32,N,M,BE>;
+    #[inline(always)]
+    fn mul(self, rhs: i16) -> AccMatrix<i32,N,M,BE> {
+        let mut acc = OwnedMatrix::default();
+
+        let backend = self.backend.clone();
+
+        unsafe { backend.scalar_mul_matrix((&self).into(), rhs,(&mut acc).into()) };
 
         acc.bind::<BE>().unwrap()
     }

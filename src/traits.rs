@@ -227,6 +227,20 @@ pub trait SimdScalarQueryAssignVector<SL,SR,OP,K> {
     /// * `l` - Left hand side
     unsafe fn scalar_query_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, operator:&OP);
 }
+/// A trait that applies operators to matrix along with scalar values
+pub trait SimdScalarQueryMatrix<SL,SR,SO,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn scalar_query_matrix<'a,const N: usize,const M: usize>(&self, l:MatrixView<'_,SL,N,M>, operator:&OP, acc: MatrixMutView<'a,SO,N,M>);
+}
+/// A trait that applies operators to matrix along with scalar values in-place
+pub trait SimdScalarQueryAssignMatrix<SL,SR,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn scalar_query_assign_matrix<'a,const N: usize,const M: usize>(&self, l:MatrixMutView<'a,SL,N,M>, operator:&OP);
+}
 /// The trait of applying operators to vectors loaded with LoadSeqThe trait of applying operators to vectors loaded with LoadSeq
 pub trait SimdQueryVectorLoadSeq<SL,SR,SO,OP> {
     ///
@@ -401,17 +415,17 @@ pub trait SimdScalarMulAssignMatrix<SL,SR> {
     /// # Arguments
     /// * `l` - Scalar value to multiply each element of the Matrix by
     /// * `r` - Matrix to multiply each element of by the scalar value
-    unsafe fn scalar_mul_assign_matrix<'a,const N: usize,const M: usize>(&self, l: SL, r:MatrixMutView<'a,SR,N,M>);
+    unsafe fn scalar_mul_assign_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixMutView<'a,SL,N,M>, r: SR);
 }
 /// Writes the result of multiplying each element of the array by a scalar value to the argument `acc`
-pub trait SimdScalarMulMatrix<SL,SR> {
+pub trait SimdScalarMulMatrix<SL,SR,SO> {
     type OutputScalar: Default + Copy;
     ///
     /// # Arguments
     /// * `l` - Scalar value to multiply each element of the Matrix by
     /// * `r` - Matrix to multiply each element of by the scalar value
     /// * `acc` - Matrix to write the result of the multiplication to
-    unsafe fn scalar_mul_matrix<'a,const N: usize,const M: usize>(&self, l: SL, r:MatrixView<'a,SR,N,M>, acc:MatrixMutView<'a,Self::OutputScalar,N,M>);
+    unsafe fn scalar_mul_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixView<'_,SL,N,M>, r: SR, acc: MatrixMutView<'a,SO,N,M>);
 }
 /// Converting the data types of each element in a matrix
 pub trait SimdConvertMatrix<SS,SD> {
