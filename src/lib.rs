@@ -289,9 +289,9 @@ impl<'a,T,const N: usize> IntoIterator for VectorView<'a,T,N> {
 pub struct VectorMutView<'a,T,const N: usize> {
     data: &'a mut [T;N]
 }
-impl<'a,T,const N: usize> From<&'a mut OwnedVector<T,N>> for VectorMutView<'a,T,N> {
+impl<'a,'b,T,const N: usize> From<&'b mut OwnedVector<T,N>> for VectorMutView<'b,T,N> {
     #[inline(always)]
-     fn from(value: &'a mut OwnedVector<T,N>) -> Self {
+     fn from(value: &'b mut OwnedVector<T,N>) -> Self {
         VectorMutView {
             data: &mut value.data
         }
@@ -1382,8 +1382,7 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N
 }
 impl<'a,BE,T,const N: usize> MulAssign<T> for VectorMut<'a,T,N,BE>
     where BE: Backend + SimdScalarMulAssignVector<T,T> + Clone,
-          T: IsScalar,
-          for<'b> VectorMutView<'b,T,N>: From<&'b VectorMut<'a,T,N,BE>> {
+          T: IsScalar {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
@@ -1399,8 +1398,7 @@ impl<'a,SL,SR,BE,const N: usize> MulAssign<Vector<'a,SR,N,BE>> for AccVector<SL,
 }
 impl<'a,SL,SR,BE,const N: usize> MulAssign<SR> for AccVector<SL,N,BE>
     where BE: Backend + SimdScalarMulAssignVector<SL,SR> + Clone,
-          SR: IsScalar
-{
+          SR: IsScalar {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: SR) {
         let backend = self.backend.clone();
