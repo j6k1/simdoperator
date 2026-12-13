@@ -5,7 +5,7 @@ pub mod operator;
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::ops::{Add, AddAssign, Mul, Sub};
-use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdSubAssignVector, SimdShiftWidth, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScaler, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector};
+use crate::traits::{SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdMul, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitAndVector, SimdBitAnd, SimdBitOr, SimdBitXor, SimdBitNot, BitsShl, BitsShr, SimdShlVector, SimdShl, SimdShrVector, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdSubAssignVector, SimdShiftWidth, SimdAddAssignMatrix, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
@@ -73,18 +73,18 @@ impl<S,BE> FoldRegs<S,BE> for Regs<<BE as SimdReg<S>>::Reg,4>
         }
     }
 }
-impl IsScaler for i8 {}
-impl IsScaler for u8 {}
-impl IsScaler for i16 {}
-impl IsScaler for u16 {}
-impl IsScaler for i32 {}
-impl IsScaler for u32 {}
-impl IsScaler for i64 {}
-impl IsScaler for u64 {}
-impl IsScaler for i128 {}
-impl IsScaler for u128 {}
-impl IsScaler for f32 {}
-impl IsScaler for f64 {}
+impl IsScalar for i8 {}
+impl IsScalar for u8 {}
+impl IsScalar for i16 {}
+impl IsScalar for u16 {}
+impl IsScalar for i32 {}
+impl IsScalar for u32 {}
+impl IsScalar for i64 {}
+impl IsScalar for u64 {}
+impl IsScalar for i128 {}
+impl IsScalar for u128 {}
+impl IsScalar for f32 {}
+impl IsScalar for f64 {}
 #[inline(always)]
 pub const fn mm_shuffle(z: i32, y: i32, x: i32, w: i32) -> i32 {
     (z << 6) | (y << 4) | (x << 2) | w

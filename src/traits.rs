@@ -869,7 +869,7 @@ pub trait DimOne {}
 pub trait MatrixSize<const N: usize,const M: usize> {
 }
 /// A marker trait that indicates that the implemented type is a scalar type
-pub trait IsScaler {}
+pub trait IsScalar {}
 /// A trait that treats a type as a bit string and performs a bitwise AND operation
 pub trait BitsBitAnd {
     /// Types for Representing Bits

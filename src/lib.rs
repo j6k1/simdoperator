@@ -7,7 +7,7 @@ use crate::backend::autoselect::{AutoSelect, SelectedBackend};
 use crate::backend::avx2::Avx2;
 use crate::error::{InstantiationError, TryFromSliceError};
 use crate::backend::common::{Backend, Extent};
-use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScaler, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
+use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScalar, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
 use crate::traits::private::BindBackendBase;
 
 pub mod backend;
@@ -228,11 +228,10 @@ where BE: Backend,
         }
     }
 }
-impl<'a,'b,T,BE,const N: usize> From<&'b Vector<'a,T,N,BE>> for VectorView<'b,T,N>
-    where BE: Backend,
-          'a: 'b {
+impl<'a,'b,T,BE,const N: usize> From<&'b Vector<'a,T,N,BE>> for VectorView<'a,T,N>
+    where BE: Backend {
     #[inline(always)]
-    fn from(value: &'b Vector<'a,T,N,BE>) -> VectorView<'b,T,N> {
+    fn from(value: &'b Vector<'a,T,N,BE>) -> VectorView<'a,T,N> {
         VectorView {
             data: value.data
         }
@@ -1293,9 +1292,9 @@ impl<'a,BE,SL,SR,const N: usize> Mul<Vector<'a,SR,N,BE>> for Vector<'a,SL,N,BE>
 }
 impl<'a,BE,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,BE>
     where BE: Backend + SimdScalarMulVector<SL,SR,i32>,
-          SR: IsScaler,
+          SR: IsScalar,
           (SL,SR,i32): SupportedOperation,
-          for<'b,'r> VectorView<'b,SL,N>: From<&'r Vector<'b,SL,N,BE>> {
+          for<'b> VectorView<'a,SL,N>: From<&'b Vector<'a,SL,N,BE>> {
     type Output = AccVector<i32,N,BE>;
 
     #[inline(always)]
@@ -1305,7 +1304,6 @@ impl<'a,BE,SL,SR,const N: usize> Mul<SR> for Vector<'a,SL,N,BE>
 }
 impl<'a,BE,const N: usize> Mul<f32> for Vector<'a,f32,N,BE>
     where BE: Backend + SimdScalarMulVector<f32,f32,f32>,
-          f32: IsScaler,
           (f32,f32,f32): SupportedOperation {
     type Output = AccVector<f32,N,BE>;
 
@@ -1316,7 +1314,6 @@ impl<'a,BE,const N: usize> Mul<f32> for Vector<'a,f32,N,BE>
 }
 impl<'a,BE,const N: usize> Mul<f64> for Vector<'a,f64,N,BE>
     where BE: Backend + SimdScalarMulVector<f64,f64,f64>,
-          f64: IsScaler,
           (f64,f64,f64): SupportedOperation {
     type Output = AccVector<f64,N,BE>;
 
@@ -1365,14 +1362,6 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,i32,N,BE>> for VectorMut<'a,i32,N
         unsafe { rhs.backend.mul_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,BE,const N: usize> MulAssign<i32> for VectorMut<'a,i32,N,BE>
-    where BE: Backend + SimdScalarMulAssignVector<i32,i32> + Clone {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: i32) {
-        let backend = self.backend.clone();
-        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
-    }
-}
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f32,N,BE>> for VectorMut<'a,f32,N,BE>
     where BE: Backend + SimdMulAssignVector<f32,f32> + Clone {
     #[inline(always)]
@@ -1380,15 +1369,6 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,f32,N,BE>> for VectorMut<'a,f32,N
         let backend = self.backend.clone();
 
         unsafe { backend.mul_assign_vector(self.into(), (&rhs).into()) }
-    }
-}
-impl<'a,BE,const N: usize> MulAssign<f32> for VectorMut<'a,f32,N,BE>
-    where BE: Backend + SimdScalarMulAssignVector<f32,f32> + Clone {
-    #[inline(always)]
-    fn mul_assign(&mut self, rhs: f32) {
-        let backend = self.backend.clone();
-
-        unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
 impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N,BE>
@@ -1400,12 +1380,13 @@ impl<'a,BE,const N: usize> MulAssign<Vector<'a,f64,N,BE>> for VectorMut<'a,f64,N
         unsafe { backend.mul_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,BE,const N: usize> MulAssign<f64> for VectorMut<'a,f64,N,BE>
-    where BE: Backend + SimdScalarMulAssignVector<f64,f64> + Clone {
+impl<'a,BE,T,const N: usize> MulAssign<T> for VectorMut<'a,T,N,BE>
+    where BE: Backend + SimdScalarMulAssignVector<T,T> + Clone,
+          T: IsScalar,
+          for<'b> VectorMutView<'b,T,N>: From<&'b VectorMut<'a,T,N,BE>> {
     #[inline(always)]
-    fn mul_assign(&mut self, rhs: f64) {
+    fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
-
         unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
@@ -1418,7 +1399,8 @@ impl<'a,SL,SR,BE,const N: usize> MulAssign<Vector<'a,SR,N,BE>> for AccVector<SL,
 }
 impl<'a,SL,SR,BE,const N: usize> MulAssign<SR> for AccVector<SL,N,BE>
     where BE: Backend + SimdScalarMulAssignVector<SL,SR> + Clone,
-          SR: IsScaler {
+          SR: IsScalar
+{
     #[inline(always)]
     fn mul_assign(&mut self, rhs: SR) {
         let backend = self.backend.clone();
@@ -1780,7 +1762,7 @@ impl<'a, BE, T, const N: usize, const M: usize> AddAssign<Matrix<'a,T,N,M,BE>> f
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for MatrixMut<'a,T,N,M,BE>
     where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
-          T: Copy + IsScaler,
+          T: Copy + IsScalar,
           for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut MatrixMut<'a,T,N,M,BE>> {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
@@ -1791,7 +1773,7 @@ impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for MatrixMut<'a,T,N,M,
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for AccMatrix<T,N,M,BE>
     where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
-          T: Copy + IsScaler,
+          T: Copy + IsScalar,
           for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut AccMatrix<T,N,M,BE>>,
           for<'b> MatrixView<'b,T,N,M>: From<&'b Matrix<'b,T,N,M,BE>> {
     #[inline(always)]
@@ -1803,8 +1785,8 @@ impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for AccMatrix<T,N,M,BE>
 }
 impl<'a,BE,SL,SR,const N: usize,const M: usize> Mul<SR> for Matrix<'a,SL,N,M,BE>
     where BE: Backend + SimdScalarMulMatrix<SR,SL> + Clone,
-          SL: Copy + IsScaler,
-          SR: Copy + IsScaler,
+          SL: Copy + IsScalar,
+          SR: Copy + IsScalar,
           <BE as SimdScalarMulMatrix<SR,SL>>::OutputScalar: 'static,
           for<'b> MatrixView<'b,SL,N,M>: From<&'b Matrix<'b,SL,N,M,BE>> {
     type Output = AccMatrix<<BE as SimdScalarMulMatrix<SR,SL>>::OutputScalar,N,M,BE>;

@@ -3,7 +3,7 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
-use crate::traits::{BinaryOperator, NativeBackend, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
+use crate::traits::{BinaryOperator, IsScalar, NativeBackend, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
 use crate::{OwnedVector, VectorMutView, VectorView};
 
 /// The selected backend.
@@ -78,13 +78,14 @@ impl<OP,SI,SO> SimdUnaryCombinationQueryVector<OP,SI,SO> for AutoSelect
 }
 impl<SL,SR,SO> SimdMulVector<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdMulVector<SL,SR,SO> {
-    unsafe fn mul_vector<'a, 'b, const N: usize>(&self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>) -> OwnedVector<SO, N> {
+    unsafe fn mul_vector<const N: usize>(&self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> OwnedVector<SO, N> {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.mul_vector(l,r) }
             }
         }
-    }}
+    }
+}
 impl<SL,SR,SO> SimdScalarMulVector<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdScalarMulVector<SL,SR,SO> {
     unsafe fn scalarmul_vector<const N: usize>(&self, l: VectorView<'_, SL, N>, r: SR) -> OwnedVector<SO, N> {
@@ -106,7 +107,8 @@ impl<SL,SR> SimdMulAssignVector<SL,SR> for AutoSelect
     }
 }
 impl<SL,SR> SimdScalarMulAssignVector<SL,SR> for AutoSelect
-    where Avx2: Backend + NativeBackend + SimdScalarMulAssignVector<SL,SR> {
+    where Avx2: Backend + NativeBackend + SimdScalarMulAssignVector<SL,SR>,
+          SR: IsScalar {
     unsafe fn scalarmul_assign_vector<'a, const N: usize>(&self, l: VectorMutView<'a, SL, N>, r: SR) {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
