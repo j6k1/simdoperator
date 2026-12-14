@@ -241,6 +241,21 @@ pub trait SimdScalarQueryAssignMatrix<SL,SR,OP,K> {
     /// * `l` - Left hand side
     unsafe fn scalar_query_assign_matrix<'a,const N: usize,const M: usize>(&self, l:MatrixMutView<'a,SL,N,M>, operator:&OP);
 }
+/// The property whereby operations that do not require the value
+/// on the right-hand side are applied to each component of a vector
+pub trait SimdUnaryQueryVector<SI,SO,OP,K> {
+    ///
+    /// # Arguments
+    /// * `i` - input vector
+    unsafe fn unary_query_vector<const N: usize>(&self, i:VectorView<'_,SI,N>, operator:&OP) -> OwnedVector<SO,N>;
+}
+/// The property of applying bitwise operations to vectors
+pub trait SimdBitOpQueryVector<T,OP> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    unsafe fn bitop_query_vector<const N: usize>(&self, l:VectorView<'_,T,N>, operator:&OP) -> OwnedVector<T,N>;
+}
 /// The trait of applying operators to vectors loaded with LoadSeqThe trait of applying operators to vectors loaded with LoadSeq
 pub trait SimdQueryVectorLoadSeq<SL,SR,SO,OP> {
     ///
@@ -358,7 +373,7 @@ pub trait SimdBitXorVector<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise XOR
     /// * `r` - Right hand side of the Bitwise XOR
-    unsafe fn bitxor_vector<'a,const N: usize>(&self, l:VectorView<'a,S,N>, r:VectorView<'a,<S as BitsBitXor>::Bits,N>) -> OwnedVector<S,N>;
+    unsafe fn bitxor_vector<const N: usize>(&self, l:VectorView<'_,S,N>, r: <S as BitsBitXor>::Bits) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise AND to each element of a Vector
 pub trait SimdBitAndVector<S>
@@ -367,7 +382,7 @@ pub trait SimdBitAndVector<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise AND
     /// * `r` - Right hand side of the Bitwise AND
-    unsafe fn bitand_vector<'a,const N: usize>(&self, l:VectorView<'a,S,N>, r:VectorView<'a,<S as BitsBitAnd>::Bits,N>) -> OwnedVector<S,N>;
+    unsafe fn bitand_vector<const N: usize>(&self, l:VectorView<'_,S,N>, r: <S as BitsBitAnd>::Bits) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise OR to each element of a Vector
 pub trait SimdBitOrVector<S>
@@ -376,14 +391,14 @@ pub trait SimdBitOrVector<S>
     /// # Arguments
     /// * `l` - Left hand side of the Bitwise OR
     /// * `r` - Right hand side of the Bitwise OR
-    unsafe fn bitor_vector<'a,const N: usize>(&self, l:VectorView<'a,S,N>, r:VectorView<'a,<S as BitsBitOr>::Bits,N>) -> OwnedVector<S,N>;
+    unsafe fn bitor_vector<const N: usize>(&self, l:VectorView<'_,S,N>, r: <S as BitsBitOr>::Bits) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise Bit Not to each element of a Vector
 pub trait SimdBitNotVector<S> {
     ///
     /// # Arguments
     /// * `v` - Vector to apply Bit Not to
-    unsafe fn bitnot_vector<'a,const N: usize>(&self, v:VectorView<'a,S,N>) -> OwnedVector<S,N>;
+    unsafe fn bitnot_vector<const N: usize>(&self, v:VectorView<'_,S,N>) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise Left Shift to each element of a Vector
 pub trait SimdShlVector<S> {
@@ -391,7 +406,7 @@ pub trait SimdShlVector<S> {
     /// # Arguments
     /// * `v` - Vector to apply Left Shift to
     /// * `w` - Number of bits to shift by
-    unsafe fn shl_vector<'a,const N: usize>(&self, v:VectorView<'a,S,N>, w:usize) -> OwnedVector<S,N>;
+    unsafe fn shl_vector<const N: usize>(&self, v:VectorView<'_,S,N>, w:usize) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise Right Shift to each element of a Vector
 pub trait SimdShrVector<S> {
@@ -399,7 +414,7 @@ pub trait SimdShrVector<S> {
     /// # Arguments
     /// * `v` - Vector to apply Right Shift to
     /// * `w` - Number of bits to shift by
-    unsafe fn shr_vector<'a,const N: usize>(&self, v:VectorView<'a,S,N>, w:usize) -> OwnedVector<S,N>;
+    unsafe fn shr_vector<const N: usize>(&self, v:VectorView<'_,S,N>, w:usize) -> OwnedVector<S,N>;
 }
 /// Apply a bitwise Add Assign to each element of a Matrix
 pub trait SimdAddAssignMatrix<SL,SR> {
