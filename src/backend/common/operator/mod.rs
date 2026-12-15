@@ -485,6 +485,189 @@ impl<BE,S> SimdPartialOperator<BE> for SimdScalarBitXorOperator<S,BE>
         f(self)
     }
 }
+/// A type representing an operator that performs elementwise bitwise OR between two SIMD registers
+pub struct SimdBitOrOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitOr>::Bits> +
+              SimdBitOr<S>,
+          S: BitsBitOr {
+    s:PhantomData<S>,
+    backend: BE
+}
+impl<S,BE> SimdBitOrOperator<S,BE>
+    where BE: Backend + NativeBackend + Clone +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitOr>::Bits> +
+              SimdBitOr<S>,
+          S: BitsBitOr {
+    #[inline(always)]
+    pub fn new(backend:&BE) -> Self {
+        Self {
+            s:PhantomData,
+            backend:backend.clone()
+        }
+    }
+}
+impl<BE,S> SimdBinaryOperator<BE,S,<S as BitsBitOr>::Bits> for SimdBitOrOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitOr>::Bits> +
+              SimdBitOr<S>,
+          S: BitsBitOr + Copy {
+    type Lhs = <BE as SimdReg<S>>::Reg;
+    type Rhs = <BE as SimdReg<<S as BitsBitOr>::Bits>>::Reg;
+    type Output = <BE as SimdReg<S>>::Reg;
+    type ScalarOutput = S;
+
+    #[inline(always)]
+    fn apply_lanes(&self, l: Self::Lhs, r: Self::Rhs) -> Self::Output {
+        unsafe { self.backend.bitor(l,r) }
+    }
+
+    #[inline(always)]
+    fn apply_scalar(&self, l: S, r: <S as BitsBitOr>::Bits) -> S {
+        l.bits_bitor(r)
+    }
+
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdBinaryOperator<BE,S,<S as BitsBitOr>::Bits> {
+        f(self)
+    }
+}
+impl<BE,S> SimdPartialOperator<BE> for SimdBitOrOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitOr>::Bits> +
+              SimdBitOr<S>,
+          S: BitsBitOr {
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP {
+        f(self)
+    }
+}
+/// A type representing an operator that performs elementwise bitwise AND between two SIMD registers
+pub struct SimdBitAndOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitAnd>::Bits> +
+              SimdBitAnd<S>,
+          S: BitsBitAnd {
+    s:PhantomData<S>,
+    backend: BE
+}
+impl<S,BE> SimdBitAndOperator<S,BE>
+    where BE: Backend + NativeBackend + Clone +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitAnd>::Bits> +
+              SimdBitAnd<S>,
+          S: BitsBitAnd {
+    #[inline(always)]
+    pub fn new(backend:&BE) -> Self {
+        Self {
+            s:PhantomData,
+            backend:backend.clone()
+        }
+    }
+}
+impl<BE,S> SimdBinaryOperator<BE,S,<S as BitsBitAnd>::Bits> for SimdBitAndOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitAnd>::Bits> +
+              SimdBitAnd<S>,
+          S: BitsBitAnd + Copy {
+    type Lhs = <BE as SimdReg<S>>::Reg;
+    type Rhs = <BE as SimdReg<<S as BitsBitAnd>::Bits>>::Reg;
+    type Output = <BE as SimdReg<S>>::Reg;
+    type ScalarOutput = S;
+
+    #[inline(always)]
+    fn apply_lanes(&self, l: Self::Lhs, r: Self::Rhs) -> Self::Output {
+        unsafe { self.backend.bitand(l,r) }
+    }
+
+    #[inline(always)]
+    fn apply_scalar(&self, l: S, r: <S as BitsBitAnd>::Bits) -> S {
+        l.bits_bitand(r)
+    }
+
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdBinaryOperator<BE,S,<S as BitsBitAnd>::Bits> {
+        f(self)
+    }
+}
+impl<BE,S> SimdPartialOperator<BE> for SimdBitAndOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitAnd>::Bits> +
+              SimdBitAnd<S>,
+          S: BitsBitAnd {
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP {
+        f(self)
+    }
+}
+/// A type representing an operator that performs elementwise bitwise XOR between two SIMD registers
+pub struct SimdBitXorOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitXor>::Bits> +
+              SimdBitXor<S>,
+          S: BitsBitXor {
+    s:PhantomData<S>,
+    backend: BE
+}
+impl<S,BE> SimdBitXorOperator<S,BE>
+    where BE: Backend + NativeBackend + Clone +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitXor>::Bits> +
+              SimdBitXor<S>,
+          S: BitsBitXor {
+    #[inline(always)]
+    pub fn new(backend:&BE) -> Self {
+        Self {
+            s:PhantomData,
+            backend:backend.clone()
+        }
+    }
+}
+impl<BE,S> SimdBinaryOperator<BE,S,<S as BitsBitXor>::Bits> for SimdBitXorOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitXor>::Bits> +
+              SimdBitXor<S>,
+          S: BitsBitXor + Copy {
+    type Lhs = <BE as SimdReg<S>>::Reg;
+    type Rhs = <BE as SimdReg<<S as BitsBitXor>::Bits>>::Reg;
+    type Output = <BE as SimdReg<S>>::Reg;
+    type ScalarOutput = S;
+
+    #[inline(always)]
+    fn apply_lanes(&self, l: Self::Lhs, r: Self::Rhs) -> Self::Output {
+        unsafe { self.backend.bitxor(l,r) }
+    }
+
+    #[inline(always)]
+    fn apply_scalar(&self, l: S, r: <S as BitsBitXor>::Bits) -> S {
+        l.bits_bitxor(r)
+    }
+
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP where OP: SimdBinaryOperator<BE,S,<S as BitsBitXor>::Bits> {
+        f(self)
+    }
+}
+impl<BE,S> SimdPartialOperator<BE> for SimdBitXorOperator<S,BE>
+    where BE: Backend + NativeBackend +
+              SimdReg<S> +
+              SimdReg<<S as BitsBitXor>::Bits> +
+              SimdBitXor<S>,
+          S: BitsBitXor {
+    #[inline(always)]
+    fn compose<F: Fn(Self) -> OP,OP>(self, f: F) -> OP {
+        f(self)
+    }
+}
 /// A type representing an operator that performs bitwise NOT in the SIMD registers
 pub struct SimdBitNotOperator<S,BE>
     where BE: Backend + NativeBackend +

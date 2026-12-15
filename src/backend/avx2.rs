@@ -9,7 +9,7 @@ use crate::backend::common::{mm_shuffle, Backend, Regs, Extent, AddOperator, Shr
 use crate::traits::{SimdCols, SimdDot, SimdHSum, SimdLanes, SimdLoad, SimdMask, SimdMatMul, SimdMatVec, SimdMulAdd, SimdPartialDot, SimdReg, SimdRows, SimdStore, SimdTranspose, SimdVMat, SimdZero, SimdAdd, SimdSub, SimdMul, SimdPromote, SimdScalarMul, SimdSplat, SimdBitOr, SimdBitAnd, SimdReinterpret, SimdBitXor, SimdBitNot, BitsBitAnd, BitsBitOr, BitsBitXor, SimdShl, SimdShr, SimdDemote, SimdConvert, FoldRegs, SimdShiftWidth, NativeBackend, SimdDotKernel, SimdMatMulKernel, SimdAddVector, SimdQueryVector, SimdMapVMat, Mapper, SimdResolveBinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdBinaryOperator, SimdCombinationQueryVector, SimdLoadAligned, SimdStoreAligned, SimdRegBuf, SimdLinearCombination, SimdLinearCombinationKernel, SimdAddAssignVector, SimdQueryAssignVector, SimdUnaryCombinationQueryVector, SimdUnaryOperator, SimdResolveUnaryOperator, SimdResolvePartialUnaryOperator, ToSimdUnaryOperator, BinaryOperator, UnaryOperator, SupportedOperation, SimdSubVector, SimdMulVector, SimdScalarMulVector, SimdScalarQueryVector, SimdScalarMulAssignVector, SimdScalarQueryAssignVector, SimdMulAssignVector, SimdScalarQueryVectorInto, SimdScalarMulVectorInto, SimdScalarMulAssignMatrix, SimdScalarQueryAssignMatrix, SimdScalarMulMatrix, SimdScalarQueryMatrix, SimdSubAssignVector, SimdBitOrVector, SimdBitAndVector, SimdBitOpQueryVector, SimdBitXorVector, SimdBitNotVector, BitsBitNot, SimdShlVector, BitsShl, SimdShrVector, BitsShr, SimdScalarBitOrVector, SimdUnaryQueryVector, SimdScalarBitAndVector, SimdScalarBitXorVector};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::backend::common::operator::query::{SimdQueryAddOperator, SimdQueryDemoteOperator, SimdQueryScalarAddOperator, SimdQueryShrOperator, SimdQueryUnaryInputOperator};
-use crate::backend::common::operator::{SimdAddOperator, SimdScalarBitAndOperator, SimdBitNotOperator, SimdScalarBitOrOperator, SimdScalarBitXorOperator, SimdMulOperator, SimdScalarMulOperator, SimdShlOperator, SimdShrOperator, SimdSubOperator};
+use crate::backend::common::operator::{SimdAddOperator, SimdBitAndOperator, SimdBitOrOperator, SimdBitXorOperator, SimdScalarBitAndOperator, SimdBitNotOperator, SimdScalarBitOrOperator, SimdScalarBitXorOperator, SimdMulOperator, SimdScalarMulOperator, SimdShlOperator, SimdShrOperator, SimdSubOperator};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
 
@@ -1675,26 +1675,32 @@ impl<T> SimdShrVector<T> for Avx2
 }
 impl<T> SimdBitOrVector<T> for Avx2
     where Self: SimdReg<T,Bits=<T as BitsBitOr>::Bits> +
+                SimdBitOr<T> +
                 SimdBitOpQueryVector<T,SimdBitOrOperator<T,Avx2>>,
           T: BitsBitOr + Copy {
+    #[target_feature(enable = "avx2")]
     unsafe fn bitor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <Self as SimdReg<T>>::Bits, N>) -> OwnedVector<T, N> {
-        self.bitop_query_vector(l,r,&SimdBitOrOperator::new(self))
+        unsafe { self.bitop_query_vector(l,r,&SimdBitOrOperator::new(self)) }
     }
 }
 impl<T> SimdBitAndVector<T> for Avx2
     where Self: SimdReg<T,Bits=<T as BitsBitAnd>::Bits> +
+                SimdBitAnd<T> +
                 SimdBitOpQueryVector<T,SimdBitAndOperator<T,Avx2>>,
       T: BitsBitAnd + Copy {
-    unsafe fn bitor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <Self as SimdReg<T>>::Bits, N>) -> OwnedVector<T, N> {
-        self.bitop_query_vector(l,r,&SimdBitAndOperator::new(self))
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitand_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <Self as SimdReg<T>>::Bits, N>) -> OwnedVector<T, N> {
+        unsafe { self.bitop_query_vector(l,r,&SimdBitAndOperator::new(self)) }
     }
 }
 impl<T> SimdBitXorVector<T> for Avx2
     where Self: SimdReg<T,Bits=<T as BitsBitXor>::Bits> +
+                SimdBitXor<T> +
                 SimdBitOpQueryVector<T,SimdBitXorOperator<T,Avx2>>,
       T: BitsBitXor + Copy {
-    unsafe fn bitor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <Self as SimdReg<T>>::Bits, N>) -> OwnedVector<T, N> {
-        self.bitop_query_vector(l,r,&SimdBitXorOperator::new(self))
+    #[target_feature(enable = "avx2")]
+    unsafe fn bitxor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <Self as SimdReg<T>>::Bits, N>) -> OwnedVector<T, N> {
+        unsafe { self.bitop_query_vector(l,r,&SimdBitXorOperator::new(self)) }
     }
 }
 impl<SL,SR,SO> SimdScalarMulMatrix<SL,SR,SO> for Avx2

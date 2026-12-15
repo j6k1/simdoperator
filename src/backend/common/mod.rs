@@ -1124,8 +1124,7 @@ impl<T,BE,OP> SimdBitOpQueryVector<T,OP> for BE
               SimdStore<T> +
               SimdPartialStore<T>,
           T: Default + Copy,
-          OP: SimdBinaryOperator<BE,T,<BE as SimdReg<T>>::Bits,Lhs=<BE as SimdReg<T>>::Reg, Rhs=<BE as SimdReg<<Self as SimdReg<T>>::Bits>>::Reg, Output=<BE as SimdReg<T>>::Reg, ScalarOutput = T>,
-          (T,T,T): SupportedOperation<Kind=Homogeneous> {
+          OP: SimdBinaryOperator<BE,T,<BE as SimdReg<T>>::Bits,Lhs=<BE as SimdReg<T>>::Reg, Rhs=<BE as SimdReg<<Self as SimdReg<T>>::Bits>>::Reg, Output=<BE as SimdReg<T>>::Reg, ScalarOutput = T> {
     #[inline(always)]
     unsafe fn bitop_query_vector<const N: usize>(&self, l: VectorView<'_,T,N>, r: VectorView<'_,<Self as SimdReg<T>>::Bits,N>,operator: &OP) -> OwnedVector<T,N> {
         let mut rs = OwnedVector::from(Box::new([T::default(); N]));
