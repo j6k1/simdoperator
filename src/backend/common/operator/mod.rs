@@ -285,7 +285,7 @@ impl<BE,SL,SR,SO> SimdPartialOperator<BE> for SimdScalarMulOperator<SL,SR,SO,BE>
     }
 }
 /// A type representing an operator that performs bitwise OR on SIMD registers
-pub struct SimdBitOrOperator<S,BE>
+pub struct SimdScalarBitOrOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitOr>::Bits> +
@@ -296,7 +296,7 @@ pub struct SimdBitOrOperator<S,BE>
     sv:<S as BitsBitOr>::Bits,
     backend: BE
 }
-impl<S,BE> SimdBitOrOperator<S,BE>
+impl<S,BE> SimdScalarBitOrOperator<S,BE>
     where BE: Backend + NativeBackend + Clone +
               SimdReg<S> +
               SimdReg<<S as BitsBitOr>::Bits> +
@@ -314,7 +314,7 @@ impl<S,BE> SimdBitOrOperator<S,BE>
         }
     }
 }
-impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitOrOperator<S,BE>
+impl<BE,S> SimdUnaryOperator<BE,S> for SimdScalarBitOrOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitOr>::Bits> +
@@ -340,7 +340,7 @@ impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitOrOperator<S,BE>
         f(self)
     }
 }
-impl<BE,S> SimdPartialOperator<BE> for SimdBitOrOperator<S,BE>
+impl<BE,S> SimdPartialOperator<BE> for SimdScalarBitOrOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitOr>::Bits> +
@@ -352,7 +352,7 @@ impl<BE,S> SimdPartialOperator<BE> for SimdBitOrOperator<S,BE>
     }
 }
 /// A type representing an operator that performs bitwise AND on SIMD registers
-pub struct SimdBitAndOperator<S,BE>
+pub struct SimdScalarBitAndOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitAnd>::Bits> +
@@ -363,7 +363,7 @@ pub struct SimdBitAndOperator<S,BE>
     sv:<S as BitsBitAnd>::Bits,
     backend: BE
 }
-impl<S,BE> SimdBitAndOperator<S,BE>
+impl<S,BE> SimdScalarBitAndOperator<S,BE>
     where BE: Backend + NativeBackend + Clone +
               SimdReg<S> +
               SimdReg<<S as BitsBitAnd>::Bits> +
@@ -381,7 +381,7 @@ impl<S,BE> SimdBitAndOperator<S,BE>
         }
     }
 }
-impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitAndOperator<S,BE>
+impl<BE,S> SimdUnaryOperator<BE,S> for SimdScalarBitAndOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitAnd>::Bits> +
@@ -407,7 +407,7 @@ impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitAndOperator<S,BE>
         f(self)
     }
 }
-impl<BE,S> SimdPartialOperator<BE> for SimdBitAndOperator<S,BE>
+impl<BE,S> SimdPartialOperator<BE> for SimdScalarBitAndOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitAnd>::Bits> +
@@ -419,7 +419,7 @@ impl<BE,S> SimdPartialOperator<BE> for SimdBitAndOperator<S,BE>
     }
 }
 /// A type representing an operator that performs bitwise XOR on SIMD registers
-pub struct SimdBitXorOperator<S,BE>
+pub struct SimdScalarBitXorOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitXor>::Bits> +
@@ -430,7 +430,7 @@ pub struct SimdBitXorOperator<S,BE>
     sv:<S as BitsBitXor>::Bits,
     backend: BE
 }
-impl<S,BE> SimdBitXorOperator<S,BE>
+impl<S,BE> SimdScalarBitXorOperator<S,BE>
     where BE: Backend + NativeBackend + Clone +
               SimdReg<S> +
               SimdReg<<S as BitsBitXor>::Bits> +
@@ -448,7 +448,7 @@ impl<S,BE> SimdBitXorOperator<S,BE>
         }
     }
 }
-impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitXorOperator<S,BE>
+impl<BE,S> SimdUnaryOperator<BE,S> for SimdScalarBitXorOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitXor>::Bits> +
@@ -474,7 +474,7 @@ impl<BE,S> SimdUnaryOperator<BE,S> for SimdBitXorOperator<S,BE>
         f(self)
     }
 }
-impl<BE,S> SimdPartialOperator<BE> for SimdBitXorOperator<S,BE>
+impl<BE,S> SimdPartialOperator<BE> for SimdScalarBitXorOperator<S,BE>
     where BE: Backend + NativeBackend +
               SimdReg<S> +
               SimdReg<<S as BitsBitXor>::Bits> +
