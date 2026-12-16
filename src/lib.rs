@@ -7,7 +7,7 @@ use crate::backend::autoselect::{AutoSelect, SelectedBackend};
 use crate::backend::avx2::Avx2;
 use crate::error::{InstantiationError, TryFromSliceError};
 use crate::backend::common::{Backend, Extent};
-use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScalar, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdReg, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
+use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScalar, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
 use crate::traits::private::BindBackendBase;
 
 pub mod backend;
@@ -1126,24 +1126,9 @@ impl<'a,T,const N: usize,const M: usize> From<&'a ColumnMajorMatrix<'a,T,N,M>>
         }
     }
 }
-impl<'a,T,const N: usize> Add<Vector<'a,T,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>
-    where T: 'static,
-          AutoSelect: Backend,
-          Avx2: SimdAddVector<T,T,T> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn add(self, rhs: Vector<'a,T,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.add_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            }
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> Add<Vector<'a,T,N,BE>> for Vector<'a,T,N,BE>
     where T: 'static,
-          BE: Backend + NativeBackend + SimdAddVector<T,T,T> {
+          BE: Backend + SimdAddVector<T,T,T> {
     type Output = AccVector<T,N,BE>;
 
     #[inline(always)]
@@ -1173,95 +1158,37 @@ impl<'a,T,BE,const N: usize> Add<AccVector<T,N,BE>> for AccVector<T,N,BE>
         self + Vector::<T,N,BE>::from(&rhs)
     }
 }
-impl<'a,'b,SL,SR,const N: usize> AddAssign<Vector<'b,SR,N,AutoSelect>> for VectorMut<'a,SL,N,AutoSelect>
-    where Avx2: Backend + SimdAddAssignVector<SL,SR> {
-    #[inline(always)]
-    fn add_assign(&mut self, rhs: Vector<'b,SR,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.add_assign_vector(self.into(), (&rhs).into())
-            },
-        }
-    }
-}
 impl<'a,'b,BE,SL,SR,const N: usize> AddAssign<Vector<'b,SR,N,BE>> for VectorMut<'a,SL,N,BE>
-    where BE: Backend + NativeBackend + SimdAddAssignVector<SL,SR> {
+    where BE: Backend + SimdAddAssignVector<SL,SR> {
     #[inline(always)]
     fn add_assign(&mut self, rhs: Vector<'b,SR,N,BE>) {
         unsafe { rhs.backend.add_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,'b,SL,SR,const N: usize> AddAssign<Vector<'b,SR,N,AutoSelect>> for AccVector<SL,N,AutoSelect>
-    where Avx2: Backend + SimdAddAssignVector<SL,SR> {
-    #[inline(always)]
-    fn add_assign(&mut self, rhs: Vector<'b,SR,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.add_assign_vector(self.into(), (&rhs).into())
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> AddAssign<Vector<'a,SR,N,BE>> for AccVector<SL,N,BE>
-    where BE: Backend + NativeBackend + SimdAddAssignVector<SL,SR> {
+    where BE: Backend + SimdAddAssignVector<SL,SR> {
     #[inline(always)]
     fn add_assign(&mut self, rhs: Vector<'a,SR,N,BE>) {
         unsafe { rhs.backend.add_assign_vector(self.into(), (&rhs).into()) }
     }
 }
-impl<'a,T,const N: usize> SubAssign<Vector<'a,T,N,AutoSelect>> for VectorMut<'a,T,N,AutoSelect>
-    where Avx2: Backend + SimdSubAssignVector<T,T> {
-    #[inline(always)]
-    fn sub_assign(&mut self, rhs: Vector<'a,T,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.sub_assign_vector(self.into(), (&rhs).into())
-            },
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> SubAssign<Vector<'a,T,N,BE>> for VectorMut<'a,T,N,BE>
-    where BE: Backend + NativeBackend + SimdSubAssignVector<T,T> {
+    where BE: Backend + SimdSubAssignVector<T,T> {
     #[inline(always)]
     fn sub_assign(&mut self, rhs: Vector<'a,T,N,BE>) {
         unsafe { rhs.backend.sub_assign_vector(self.into(), (&rhs).into()) }
-    }
-}
-impl<'a,T,const N: usize> SubAssign<Vector<'a,T,N,AutoSelect>> for AccVector<T,N,AutoSelect>
-    where Avx2: Backend + SimdSubAssignVector<T,T> {
-    #[inline(always)]
-    fn sub_assign(&mut self, rhs: Vector<'a,T,N,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.sub_assign_vector(self.into(), (&rhs).into())
-            },
-        }
     }
 }
 impl<'a,BE,T,const N: usize> SubAssign<Vector<'a,T,N,BE>> for AccVector<T,N,BE>
-    where BE: Backend + NativeBackend + SimdSubAssignVector<T,T> {
+    where BE: Backend + SimdSubAssignVector<T,T> {
     #[inline(always)]
     fn sub_assign(&mut self, rhs: Vector<'a,T,N,BE>) {
         unsafe { rhs.backend.sub_assign_vector(self.into(), (&rhs).into()) }
-    }
-}
-impl<'a,T,const N: usize> Sub<Vector<'a,T,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>
-    where T: 'static,
-          Avx2: Backend + SimdSubVector<T,T,T> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn sub(self, rhs: Vector<'a,T,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.sub_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
     }
 }
 impl<'a,BE,T,const N: usize> Sub<Vector<'a,T,N,BE>> for Vector<'a,T,N,BE>
     where T: 'static,
-          BE: Backend + NativeBackend + SimdSubVector<T,T,T> {
+          BE: Backend + SimdSubVector<T,T,T> {
     type Output = AccVector<T,N,BE>;
 
     #[inline(always)]
@@ -1405,26 +1332,8 @@ impl<'a,SL,SR,BE,const N: usize> MulAssign<SR> for AccVector<SL,N,BE>
         unsafe { backend.scalarmul_assign_vector(self.into(),rhs) }
     }
 }
-impl<'a,T,const N: usize> BitXor<Vector<'a,<T as BitsBitXor>::Bits,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>
-    where Avx2: Backend + SimdBitXorVector<T>,
-          T: BitsBitXor + 'static,
-          for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>>,
-          for<'b> VectorView<'b,<T as BitsBitXor>::Bits,N>: From<&'b Vector<'b,<T as BitsBitXor>::Bits,N,AutoSelect>> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn bitxor(self, rhs: Vector<'a,<T as BitsBitXor>::Bits,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.bitxor_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> BitXor<Vector<'a,<T as BitsBitXor>::Bits,N,BE>> for Vector<'a,T,N,BE>
-    where BE: Backend + NativeBackend +
-              SimdReg<T,Bits=<T as BitsBitXor>::Bits> +
-              SimdReg<<T as BitsBitXor>::Bits> +
+    where BE: Backend +
               SimdBitXorVector<T>,
               T: BitsBitXor + 'static,
               for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>>,
@@ -1436,26 +1345,8 @@ impl<'a,BE,T,const N: usize> BitXor<Vector<'a,<T as BitsBitXor>::Bits,N,BE>> for
         unsafe { self.backend.bitxor_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,T,const N: usize> BitOr<Vector<'a,<T as BitsBitOr>::Bits,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>
-    where Avx2: Backend + SimdBitOrVector<T>,
-          T: BitsBitOr + 'static,
-          for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>>,
-          for<'b> VectorView<'b,<T as BitsBitOr>::Bits,N>: From<&'b Vector<'b,<T as BitsBitOr>::Bits,N,AutoSelect>> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn bitor(self, rhs: Vector<'a,<T as BitsBitOr>::Bits,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.bitor_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,BE,T,const N: usize> BitOr<Vector<'a,<BE as SimdReg<T>>::Bits,N,BE>> for Vector<'a,T,N,BE>
-    where BE: Backend + NativeBackend +
-              SimdReg<T,Bits=<T as BitsBitOr>::Bits> +
-              SimdReg<<T as BitsBitOr>::Bits> +
+impl<'a,BE,T,const N: usize> BitOr<Vector<'a,<T as BitsBitOr>::Bits,N,BE>> for Vector<'a,T,N,BE>
+    where BE: Backend +
               SimdBitOrVector<T>,
               T: BitsBitOr + 'static,
               for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>>,
@@ -1467,29 +1358,10 @@ impl<'a,BE,T,const N: usize> BitOr<Vector<'a,<BE as SimdReg<T>>::Bits,N,BE>> for
         unsafe { self.backend.bitor_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,T,const N: usize> BitAnd<Vector<'a,<T as BitsBitAnd>::Bits,N,AutoSelect>> for Vector<'a,T,N,AutoSelect>
-    where Avx2: Backend + SimdBitAndVector<T>,
-      T: BitsBitAnd + 'static,
-      for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>>,
-      for<'b> VectorView<'b,<T as BitsBitAnd>::Bits,N>: From<&'b Vector<'b,<T as BitsBitAnd>::Bits,N,AutoSelect>> {
-
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn bitand(self, rhs: Vector<'a,<T as BitsBitAnd>::Bits,N,AutoSelect>) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.bitand_vector((&self).into(), (&rhs).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
-impl<'a,BE,T,const N: usize> BitAnd<Vector<'a,<BE as SimdReg<T>>::Bits,N,BE>> for Vector<'a,T,N,BE>
-    where BE: Backend + NativeBackend +
-              SimdReg<T,Bits=<T as BitsBitAnd>::Bits> +
-              SimdReg<<T as BitsBitAnd>::Bits> +
+impl<'a,BE,T,const N: usize> BitAnd<Vector<'a,<T as BitsBitAnd>::Bits,N,BE>> for Vector<'a,T,N,BE>
+    where BE: Backend +
               SimdBitAndVector<T>,
-              T: BitsBitAnd + 'static,
+              T: BitsBitAnd + Copy + 'static,
               for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>>,
               for<'b> VectorView<'b,<T as BitsBitAnd>::Bits,N>: From<&'b Vector<'b,<T as BitsBitAnd>::Bits,N,BE>> {
 
@@ -1500,25 +1372,9 @@ impl<'a,BE,T,const N: usize> BitAnd<Vector<'a,<BE as SimdReg<T>>::Bits,N,BE>> fo
         unsafe { self.backend.bitand_vector((&self).into(), (&rhs).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,T,const N: usize> Not for Vector<'a,T,N,AutoSelect>
-    where T: 'static,
-          Avx2: Backend + SimdBitNotVector<T>,
-          for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>> {
-
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn not(self) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.bitnot_vector((&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> Not for Vector<'a,T,N,BE>
     where T: 'static,
-          BE: Backend + NativeBackend + SimdBitNotVector<T>,
+          BE: Backend + SimdBitNotVector<T>,
           for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>> {
 
     type Output = AccVector<T,N,BE>;
@@ -1528,24 +1384,9 @@ impl<'a,BE,T,const N: usize> Not for Vector<'a,T,N,BE>
         unsafe { self.backend.bitnot_vector((&self).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,T,const N: usize> Shl<usize> for Vector<'a,T,N,AutoSelect>
-    where T: 'static,
-          Avx2: Backend + SimdShlVector<T>,
-          for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn shl(self, rhs: usize) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.shl_vector((&self).into(), rhs).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> Shl<usize> for Vector<'a,T,N,BE>
     where T: 'static,
-          BE: Backend + NativeBackend + SimdShlVector<T>,
+          BE: Backend + SimdShlVector<T>,
           for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>> {
     type Output = AccVector<T,N,BE>;
 
@@ -1554,24 +1395,9 @@ impl<'a,BE,T,const N: usize> Shl<usize> for Vector<'a,T,N,BE>
         unsafe { self.backend.shl_vector((&self).into(), rhs).bind::<BE>().unwrap() }
     }
 }
-impl<'a,T,const N: usize> Shr<usize> for Vector<'a,T,N,AutoSelect>
-    where T: 'static,
-          Avx2: Backend + SimdShrVector<T>,
-          for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,AutoSelect>> {
-    type Output = AccVector<T,N,AutoSelect>;
-
-    #[inline(always)]
-    fn shr(self, rhs: usize) -> Self::Output {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.shr_vector((&self).into(), rhs).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,T,const N: usize> Shr<usize> for Vector<'a,T,N,BE>
     where T: 'static,
-          BE: Backend + NativeBackend + SimdShrVector<T>,
+          BE: Backend + SimdShrVector<T>,
           for<'b> VectorView<'b,T,N>: From<&'b Vector<'b,T,N,BE>> {
     type Output = AccVector<T,N,BE>;
 

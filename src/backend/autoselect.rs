@@ -3,7 +3,7 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
-use crate::traits::{BinaryOperator, IsScalar, NativeBackend, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
+use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, NativeBackend, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
 use crate::{OwnedVector, VectorMutView, VectorView};
 
 /// The selected backend.
@@ -76,6 +76,26 @@ impl<OP,SI,SO> SimdUnaryCombinationQueryVector<OP,SI,SO> for AutoSelect
         }
     }
 }
+impl<SL,SR,SO> SimdAddVector<SL,SR,SO> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdAddVector<SL,SR,SO> {
+    unsafe fn add_vector<const N: usize>(&self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> OwnedVector<SO, N> {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.add_vector(l,r) }
+            }
+        }
+    }
+}
+impl<SL,SR,SO> SimdSubVector<SL,SR,SO> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdSubVector<SL,SR,SO> {
+    unsafe fn sub_vector<const N: usize>(&self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> OwnedVector<SO, N> {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.sub_vector(l,r) }
+            }
+        }
+    }
+}
 impl<SL,SR,SO> SimdMulVector<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdMulVector<SL,SR,SO> {
     unsafe fn mul_vector<const N: usize>(&self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> OwnedVector<SO, N> {
@@ -92,6 +112,26 @@ impl<SL,SR,SO> SimdScalarMulVector<SL,SR,SO> for AutoSelect
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.scalarmul_vector(l,r) }
+            }
+        }
+    }
+}
+impl<SL,SR> SimdAddAssignVector<SL,SR> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdAddAssignVector<SL,SR> {
+    unsafe fn add_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a, SL, N>, r: VectorView<'_, SR, N>) {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.add_assign_vector(l,r) }
+            }
+        }
+    }
+}
+impl<SL,SR> SimdSubAssignVector<SL,SR> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdSubAssignVector<SL,SR> {
+    unsafe fn sub_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a, SL, N>, r: VectorView<'_, SR, N>) {
+        match self.selected {
+            SelectedBackend::Avx2(ref backend) => {
+                unsafe { backend.sub_assign_vector(l,r) }
             }
         }
     }
@@ -113,6 +153,85 @@ impl<SL,SR> SimdScalarMulAssignVector<SL,SR> for AutoSelect
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.scalarmul_assign_vector(l, r) }
+            }
+        }
+    }
+}
+impl<T> SimdBitOrVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend +
+                SimdBitOrVector<T>,
+          T: BitsBitOr {
+    unsafe fn bitor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <T as BitsBitOr>::Bits, N>) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.bitor_vector(l, r)
+                }
+            }
+        }
+    }
+}
+impl<T> SimdBitAndVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend +
+                SimdBitAndVector<T>,
+          T: BitsBitAnd + Copy + 'static {
+    unsafe fn bitand_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <T as BitsBitAnd>::Bits, N>) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.bitand_vector(l, r)
+                }
+            }
+        }
+    }
+}
+impl<T> SimdBitXorVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend +
+                SimdBitXorVector<T>,
+          T: BitsBitXor {
+    unsafe fn bitxor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: VectorView<'_, <T as BitsBitXor>::Bits, N>) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.bitxor_vector(l, r)
+                }
+            }
+        }
+    }
+}
+impl<T> SimdBitNotVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdBitNotVector<T>,
+          T: BitsBitNot {
+    unsafe fn bitnot_vector<const N: usize>(&self, l: VectorView<'_, T, N>) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.bitnot_vector(l)
+                }
+            }
+        }
+    }
+}
+impl<T> SimdShlVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdShlVector<T> {
+    unsafe fn shl_vector<const N: usize>(&self, l: VectorView<'_, T, N>, width: usize) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.shl_vector(l,width)
+                }
+            }
+        }
+    }
+}
+impl<T> SimdShrVector<T> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdShrVector<T> {
+    unsafe fn shr_vector<const N: usize>(&self, l: VectorView<'_, T, N>, width: usize) -> OwnedVector<T, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.shr_vector(l,width)
+                }
             }
         }
     }

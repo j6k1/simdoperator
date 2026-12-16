@@ -302,7 +302,7 @@ pub trait SimdAddAssignVector<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the AddAssign
     /// * `r` - Right hand side of the AddAssign`
-    unsafe fn add_assign_vector<'a,'b,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'b,SR,N>);
+    unsafe fn add_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'_,SR,N>);
 }
 /// Apply Add to each element of a Vector
 pub trait SimdAddVector<SL,SR,SO> {
@@ -318,7 +318,7 @@ pub trait SimdSubAssignVector<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the SubAssign
     /// * `r` - Right hand side of the SubAssign
-    unsafe fn sub_assign_vector<'a,'b,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'b,SR,N>);
+    unsafe fn sub_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, r:VectorView<'_,SR,N>);
 }
 /// Apply Sub to each element of a Vector
 pub trait SimdSubVector<SL,SR,SO> {

@@ -1617,7 +1617,9 @@ impl<T> SimdScalarBitOrVector<T> for Avx2
           (T,T): SupportedOperation<Kind=Homogeneous> {
     #[target_feature(enable = "avx2")]
     unsafe fn scalar_bitor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: <T as BitsBitOr>::Bits) -> OwnedVector<T, N> {
-        self.unary_query_vector(l,&SimdScalarBitOrOperator::new(self, r))
+        unsafe {
+            self.unary_query_vector(l,&SimdScalarBitOrOperator::new(self, r))
+        }
     }
 }
 impl<T> SimdScalarBitAndVector<T> for Avx2
@@ -1629,7 +1631,9 @@ impl<T> SimdScalarBitAndVector<T> for Avx2
           (T,T): SupportedOperation<Kind=Homogeneous> {
     #[target_feature(enable = "avx2")]
     unsafe fn scalar_bitand_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: <T as BitsBitAnd>::Bits) -> OwnedVector<T, N> {
-        self.unary_query_vector(l,&SimdScalarBitAndOperator::new(self, r))
+        unsafe {
+            self.unary_query_vector(l,&SimdScalarBitAndOperator::new(self, r))
+        }
     }
 }
 impl<T> SimdScalarBitXorVector<T> for Avx2
@@ -1641,7 +1645,9 @@ impl<T> SimdScalarBitXorVector<T> for Avx2
           (T,T): SupportedOperation<Kind=Homogeneous> {
     #[target_feature(enable = "avx2")]
     unsafe fn scalar_bitxor_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: <T as BitsBitXor>::Bits) -> OwnedVector<T, N> {
-        self.unary_query_vector(l,&SimdScalarBitXorOperator::new(self, r))
+        unsafe {
+            self.unary_query_vector(l,&SimdScalarBitXorOperator::new(self, r))
+        }
     }
 }
 impl<T> SimdBitNotVector<T> for Avx2
@@ -1650,7 +1656,9 @@ impl<T> SimdBitNotVector<T> for Avx2
           T: Copy + BitsBitNot {
     #[target_feature(enable = "avx2")]
     unsafe fn bitnot_vector<const N: usize>(&self, l: VectorView<'_, T, N>) -> OwnedVector<T, N> {
-        self.unary_query_vector(l,&SimdBitNotOperator::new(self))
+        unsafe {
+            self.unary_query_vector(l,&SimdBitNotOperator::new(self))
+        }
     }
 }
 impl<T> SimdShlVector<T> for Avx2
@@ -1660,7 +1668,9 @@ impl<T> SimdShlVector<T> for Avx2
           T: BitsShl + Copy {
     #[target_feature(enable = "avx2")]
     unsafe fn shl_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: usize) -> OwnedVector<T, N> {
-        self.unary_query_vector(l,&SimdShlOperator::new(self,r))
+        unsafe {
+            self.unary_query_vector(l,&SimdShlOperator::new(self,r))
+        }
     }
 }
 impl<T> SimdShrVector<T> for Avx2
@@ -1670,7 +1680,9 @@ impl<T> SimdShrVector<T> for Avx2
           T: BitsShr + Copy {
     #[target_feature(enable = "avx2")]
     unsafe fn shr_vector<const N: usize>(&self, l: VectorView<'_, T, N>, r: usize) -> OwnedVector<T, N> {
+        unsafe {
         self.unary_query_vector(l,&SimdShrOperator::new(self,r))
+        }
     }
 }
 impl<T> SimdBitOrVector<T> for Avx2
@@ -1685,6 +1697,7 @@ impl<T> SimdBitOrVector<T> for Avx2
 }
 impl<T> SimdBitAndVector<T> for Avx2
     where Self: SimdReg<T,Bits=<T as BitsBitAnd>::Bits> +
+                SimdReg<<T as BitsBitAnd>::Bits> +
                 SimdBitAnd<T> +
                 SimdBitOpQueryVector<T,SimdBitAndOperator<T,Avx2>>,
       T: BitsBitAnd + Copy {
@@ -1736,7 +1749,7 @@ impl<SL,SR> SimdAddAssignVector<SL,SR> for Avx2
                 SimdQueryAssignVector<SL,SR,SimdAddOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>,
           (SL,SR,SL): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn add_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
+    unsafe fn add_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'_,SR,N>) {
         unsafe { <Self as SimdQueryAssignVector<SL,SR,SimdAddOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>>::query_assign_vector(self, l, r, &SimdAddOperator::new(self)) }
     }
 }
@@ -1745,7 +1758,7 @@ impl<SL,SR> SimdSubAssignVector<SL,SR> for Avx2
                 SimdQueryAssignVector<SL,SR,SimdSubOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>,
           (SL,SR,SL): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn sub_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>) {
+    unsafe fn sub_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'_,SR,N>) {
         unsafe { <Self as SimdQueryAssignVector<SL,SR,SimdSubOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>>::query_assign_vector(self, l, r, &SimdSubOperator::new(self)) }
     }
 }
