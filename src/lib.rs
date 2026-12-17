@@ -1546,62 +1546,36 @@ impl<'a,BE,SL,SR,const N: usize> From<AccVector<SL,N,BE>> for AccVector<SR,N,BE>
         Vector::<SL,N,BE>::from(&s).into()
     }
 }
-impl<'a, 'b, T, const N: usize, const M: usize> AddAssign<Matrix<'b,T,N,M,AutoSelect>> for MatrixMut<'a,T,N,M,AutoSelect>
-    where AutoSelect: Backend,
-          Avx2: NativeBackend + SimdAddAssignMatrix<T,T> {
-    #[inline(always)]
-    fn add_assign(&mut self, rhs: Matrix<'b,T,N,M,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.add_assign_matrix(self.into(), (&rhs).into())
-            }
-        }
-    }
-}
 impl<'a, 'b, BE, T, const N: usize, const M: usize> AddAssign<Matrix<'b,T,N,M,BE>> for MatrixMut<'a,T,N,M,BE>
-    where BE: Backend + NativeBackend + SimdAddAssignMatrix<T,T> {
+    where BE: Backend + SimdAddAssignMatrix<T,T> {
     #[inline(always)]
     fn add_assign(&mut self, rhs: Matrix<'b,T,N,M,BE>) {
         unsafe { rhs.backend.add_assign_matrix(self.into(), (&rhs).into()) }
     }
 }
-impl<'a, T, const N: usize, const M: usize> AddAssign<Matrix<'a,T,N,M,AutoSelect>> for AccMatrix<T,N,M,AutoSelect>
-    where AutoSelect: Backend,
-          Avx2: SimdAddAssignMatrix<T,T> {
-    #[inline(always)]
-    fn add_assign(&mut self, rhs: Matrix<'a,T,N,M,AutoSelect>) {
-        match rhs.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.add_assign_matrix(self.into(), (&rhs).into())
-            }
-        }
-    }
-}
 impl<'a, BE, T, const N: usize, const M: usize> AddAssign<Matrix<'a,T,N,M,BE>> for AccMatrix<T,N,M,BE>
-    where BE: Backend + NativeBackend + SimdAddAssignMatrix<T,T> {
+    where BE: Backend + SimdAddAssignMatrix<T,T> {
     #[inline(always)]
     fn add_assign(&mut self, rhs: Matrix<'a,T,N,M,BE>) {
         unsafe { rhs.backend.add_assign_matrix(self.into(), (&rhs).into()) }
     }
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for MatrixMut<'a,T,N,M,BE>
-    where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
+    where BE: Backend + SimdScalarMulAssignMatrix<T,T> + Clone,
           T: Copy + IsScalar {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
-
         unsafe { backend.scalar_mul_assign_matrix(self.into(),rhs) }
     }
 }
 impl<'a,BE,T,const N: usize,const M: usize> MulAssign<T> for AccMatrix<T,N,M,BE>
-    where BE: Backend + NativeBackend + SimdScalarMulAssignMatrix<T,T> + Clone,
+    where BE: Backend + SimdScalarMulAssignMatrix<T,T> + Clone,
           T: Copy + IsScalar,
           for<'b> MatrixMutView<'b,T,N,M>: From<&'b mut AccMatrix<T,N,M,BE>> {
     #[inline(always)]
     fn mul_assign(&mut self, rhs: T) {
         let backend = self.backend.clone();
-
         unsafe { backend.scalar_mul_assign_matrix(self.into(),rhs) }
     }
 }

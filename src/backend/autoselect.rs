@@ -3,8 +3,8 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
-use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, NativeBackend, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
-use crate::{OwnedVector, VectorMutView, VectorView};
+use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, NativeBackend, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
+use crate::{MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 
 /// The selected backend.
 #[derive(Clone)]
@@ -231,6 +231,31 @@ impl<T> SimdShrVector<T> for AutoSelect
             match self.selected {
                 SelectedBackend::Avx2(ref backend) => {
                     backend.shr_vector(l,width)
+                }
+            }
+        }
+    }
+}
+impl<SL,SR> SimdScalarMulAssignMatrix<SL,SR> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdScalarMulAssignMatrix<SL,SR> {
+    unsafe fn scalar_mul_assign_matrix<'a, const N: usize, const M: usize>(&self, l: MatrixMutView<'a, SL, N, M>, r: SR) {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.scalar_mul_assign_matrix(l, r)
+                }
+            }
+        }
+    }
+}
+impl<SL,SR> SimdAddAssignMatrix<SL,SR> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdAddAssignMatrix<SL,SR>
+{
+    unsafe fn add_assign_matrix<'a, const N: usize, const M: usize>(&self, l: MatrixMutView<'a, SL, N, M>, r: MatrixView<'_, SR, N, M>) {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.add_assign_matrix(l, r)
                 }
             }
         }

@@ -461,7 +461,7 @@ pub trait SimdAddAssignMatrix<SL,SR> {
     /// # Arguments
     /// * `l` - Left hand side of the Add Assign
     /// * `r` - Right hand side of the Add Assign
-    unsafe fn add_assign_matrix<'a,'b,const N: usize,const M: usize>(&self, l:MatrixMutView<'a,SL,N,M>, r:MatrixView<'b,SR,N,M>);
+    unsafe fn add_assign_matrix<'a,const N: usize,const M: usize>(&self, l:MatrixMutView<'a,SL,N,M>, r:MatrixView<'_,SR,N,M>);
 }
 /// Update each element of the Matrix with the result of multiplying it by a scalar value
 pub trait SimdScalarMulAssignMatrix<SL,SR> {
