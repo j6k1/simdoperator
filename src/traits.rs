@@ -227,6 +227,14 @@ pub trait SimdScalarQueryAssignVector<SL,SR,OP,K> {
     /// * `l` - Left hand side
     unsafe fn scalar_query_assign_vector<'a,const N: usize>(&self, l:VectorMutView<'a,SL,N>, operator:&OP);
 }
+/// A trait that applies operators to matrix in-place
+pub  trait SimdQueryAssignMatrix<SL,SR,OP,K> {
+    ///
+    /// # Arguments
+    /// * `l` - Left hand side
+    /// * `r` - Right hand side
+    unsafe fn query_assign_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixMutView<'a,SL,N,M>, r: MatrixView<'_,SR,N,M>, operator:&OP);
+}
 /// A trait that applies operators to matrix along with scalar values
 pub trait SimdScalarQueryMatrix<SL,SR,SO,OP,K> {
     ///
