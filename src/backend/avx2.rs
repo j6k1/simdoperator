@@ -1790,6 +1790,7 @@ impl<SS,SD> SimdPromoteVector<SS,SD> for Avx2
                 SimdUnaryQueryVector<SS,SD,SimdPromoteOperator<SS,SD,Avx2>,<(SS,SD) as SupportedOperation>::Kind>,
           SD: From<SS>,
           (SS,SD): SupportedOperation {
+    #[target_feature(enable = "avx2")]
     unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdPromoteOperator::new(self)) }
     }
@@ -1799,6 +1800,7 @@ impl<SS,SD> SimdDemoteVector<SS,SD> for Avx2
                 SimdUnaryQueryVector<SS,SD,SimdDemoteOperator<SS,SD,Avx2>,<(SS,SD) as SupportedOperation>::Kind>,
           SS: Assume<SD>,
           (SS,SD): SupportedOperation {
+    #[target_feature(enable = "avx2")]
     unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdDemoteOperator::new(self)) }
     }
@@ -1808,6 +1810,7 @@ impl<SS,SD> SimdConvertVector<SS,SD> for Avx2
                 SimdUnaryQueryVector<SS,SD,SimdConvertOperator<SS,SD,Avx2>,<(SS,SD) as SupportedOperation>::Kind>,
           SS: Assume<SD>,
           (SS,SD): SupportedOperation {
+    #[target_feature(enable = "avx2")]
     unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdConvertOperator::new(self)) }
     }
@@ -1830,6 +1833,7 @@ impl<SL,SR> SimdAddAssignMatrix<SL,SR> for Avx2
     where Self: SimdAdd<SL,SR,SL> +
                 SimdQueryAssignMatrix<SL,SR,SimdAddOperator<SL,SR,SL,Avx2>,<(SL,SR,SL) as SupportedOperation>::Kind>,
           (SL,SR,SL): SupportedOperation {
+    #[target_feature(enable = "avx2")]
     unsafe fn add_assign_matrix<'a,const N: usize, const M: usize>(&self, l: MatrixMutView<'a, SL, N, M>, r: MatrixView<'_, SR, N, M>) {
         unsafe { self.query_assign_matrix(l, r, &SimdAddOperator::new(self)); }
     }
@@ -1841,7 +1845,7 @@ impl<SS,SD> SimdConvertMatrix<SS,SD> for Avx2
           <Self as SimdConvert<SS,SD>>::Output: Copy,
           SS: Assume<SD>,
           (SS,SD): SupportedOperation {
-    #[inline(always)]
+    #[target_feature(enable = "avx2")]
     unsafe fn convert_matrix<'a, const N: usize,const M: usize>(&self, s: MatrixView<'_, SS, N, M>, acc:MatrixMutView<'a,SD,N,M>) {
         unsafe { self.unary_query_matrix(s, acc, &SimdConvertOperator::new(self)); }
     }
