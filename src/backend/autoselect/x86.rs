@@ -1,51 +1,10 @@
-//! Automatically select the best backend for the current CPU.
+//! Automatically selects the optimal backend for the current CPU. (For x86)
 
 use crate::backend::avx2::Avx2;
 use crate::backend::common::{Backend, Extent};
-use crate::error::InstantiationError;
+use crate::backend::autoselect::*;
 use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, Mapper, NativeBackend, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdLinearCombination, SimdMapVMat, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, SimdVMat, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
-
-/// The selected backend.
-#[derive(Clone)]
-pub enum SelectedBackend {
-    Avx2(Avx2)
-}
-/// The auto-selected backend.
-#[derive(Clone)]
-pub struct AutoSelect {
-    /// The selected backend.
-    pub(crate) selected: SelectedBackend
-}
-impl Backend for AutoSelect {
-    #[inline(always)]
-    fn new() -> Result<Self, InstantiationError> {
-        if is_x86_feature_detected!("avx2") {
-            let backend = Avx2::new()?;
-
-            Ok(AutoSelect {
-                selected: SelectedBackend::Avx2(backend)
-            })
-        } else {
-            Err(InstantiationError::NotSupportingError)
-        }
-    }
-}
-impl AutoSelect {
-    #[inline(always)]
-    pub fn selected_backend(&self) -> SelectedBackend {
-        self.selected.clone()
-    }
-}
-#[cfg(test)]
-impl From<Avx2> for AutoSelect {
-    #[inline(always)]
-    fn from(value: Avx2) -> Self {
-        AutoSelect {
-            selected: SelectedBackend::Avx2(value)
-        }
-    }
-}
 impl<OP,SL,SR,SO> SimdCombinationQueryVector<OP,SL,SR,SO> for AutoSelect
     where Avx2: Backend +
                 SimdCombinationQueryVector<OP,SL,SR,SO>,
