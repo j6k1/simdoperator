@@ -279,7 +279,7 @@ pub trait SimdQueryVectorLoadSeq<SL,SR,SO,OP> {
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn query_vector_load_seq<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:&OP) -> OwnedVector<SO,N>;
+    unsafe fn query_vector_load_seq<const N: usize>(&self, l:VectorView<'_,SL,N>, r:VectorView<'_,SR,N>,operator:&OP) -> OwnedVector<SO,N>;
 }
 /// The trait to apply operators to loaded vectors and write the results using the StoreSeq implementation
 pub trait SimdQueryVectorStoreSeq<SL,SR,SO,OP> {
@@ -287,7 +287,7 @@ pub trait SimdQueryVectorStoreSeq<SL,SR,SO,OP> {
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn query_vector_store_seq<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:&OP) -> OwnedVector<SO,N>;
+    unsafe fn query_vector_store_seq<const N: usize>(&self, l:VectorView<'_,SL,N>, r:VectorView<'_,SR,N>,operator:&OP) -> OwnedVector<SO,N>;
 }
 /// The trait to apply combination operators to vectors
 pub trait SimdCombinationQueryVector<OP,SL,SR,SO>
@@ -296,8 +296,8 @@ pub trait SimdCombinationQueryVector<OP,SL,SR,SO>
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn combination_query_vector<'a,'b,const N: usize>(
-        &self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>,operator:OP
+    unsafe fn combination_query_vector<const N: usize>(
+        &self, l:VectorView<'_,SL,N>, r:VectorView<'_,SR,N>,operator:OP
     ) -> OwnedVector<SO,N>;
 }
 /// The trait to apply combination unary operators to vectors
@@ -307,8 +307,8 @@ pub trait SimdUnaryCombinationQueryVector<OP,SI,SO>
     /// # Arguments
     /// * `l` - Left hand side
     /// * `r` - Right hand side
-    unsafe fn unary_combination_query_vector<'a,const N: usize>(
-        &self, i:VectorView<'a,SI,N>, operator:OP
+    unsafe fn unary_combination_query_vector<const N: usize>(
+        &self, i:VectorView<'_,SI,N>, operator:OP
     ) -> OwnedVector<SO,N>;
 }
 /// Apply AddAssign to each element of a Vector
@@ -326,7 +326,7 @@ pub trait SimdAddVector<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left hand side of the Add
     /// * `r` - Right hand side of the Add
-    unsafe fn add_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>) -> OwnedVector<SO,N>;
+    unsafe fn add_vector<const N: usize>(&self, l:VectorView<'_,SL,N>, r:VectorView<'_,SR,N>) -> OwnedVector<SO,N>;
 }
 /// Apply SubAssign to each element of a Vector
 pub trait SimdSubAssignVector<SL,SR> {
@@ -342,7 +342,7 @@ pub trait SimdSubVector<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left hand side of the Sub
     /// * `r` - Right hand side of the Sub
-    unsafe fn sub_vector<'a,'b,const N: usize>(&self, l:VectorView<'a,SL,N>, r:VectorView<'b,SR,N>) -> OwnedVector<SO,N>;
+    unsafe fn sub_vector<const N: usize>(&self, l:VectorView<'_,SL,N>, r:VectorView<'_,SR,N>) -> OwnedVector<SO,N>;
 }
 /// Apply MulAssign to each element of a Vector
 pub trait SimdMulAssignVector<SL,SR> {
@@ -502,7 +502,7 @@ pub trait SimdDotKernel<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
-    unsafe fn dot<'a,'b,const N: usize,const COLS:usize>(&self,l:&VectorView<'a,SL,N>,r:VectorView<'b,SR,N>) -> SO;
+    unsafe fn dot<const N: usize,const COLS:usize>(&self,l:&VectorView<'_,SL,N>,r:VectorView<'_,SR,N>) -> SO;
 }
 /// Calculating the dot product of two vectors
 pub trait SimdDot<SL,SR,SO> {
@@ -510,7 +510,7 @@ pub trait SimdDot<SL,SR,SO> {
     /// # Arguments
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
-    unsafe fn dot<'a,'b,const N: usize>(&self,l:&VectorView<'a,SL,N>,r:VectorView<'b,SR,N>) -> SO;
+    unsafe fn dot<const N: usize>(&self,l:&VectorView<'_,SL,N>,r:VectorView<'_,SR,N>) -> SO;
 }
 /// Calculate the cross product of two vectors
 pub trait SimdOuterProduct<SL,SR,SO> {
@@ -519,8 +519,8 @@ pub trait SimdOuterProduct<SL,SR,SO> {
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
     /// * `o` - Output matrix
-    unsafe fn outer_product<'a,const N: usize,const M: usize>(&self,l:VectorView<'a,SL,N>,
-                                                       r:VectorView<'a,SR,M>,
+    unsafe fn outer_product<'a,const N: usize,const M: usize>(&self,l:VectorView<'_,SL,N>,
+                                                       r:VectorView<'_,SR,M>,
                                                        o:MatrixMutView<'a,SO,N,M>);
 }
 /// Vector * Matrix Product
@@ -530,9 +530,9 @@ pub trait SimdVMat<SL,SR,SO> {
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
     /// * `o` - Output vector
-    unsafe fn vmat<'a,'b,const M: usize,const K: usize>(&self,
-                                              l:VectorView<'a,SL,K>,
-                                              r:ColumnMajorMatrix<'b,SR,K,M>,
+    unsafe fn vmat<const M: usize,const K: usize>(&self,
+                                              l:VectorView<'_,SL,K>,
+                                              r:ColumnMajorMatrix<'_,SR,K,M>,
                                               o:&mut OwnedVector<SO,M>);
 }
 /// Map onto the product of Vectors * Matrix
@@ -542,9 +542,9 @@ pub trait SimdMapVMat<SL,SR,SO> {
     /// * `l` - Left-hand side
     /// * `r` - Right-hand side
     /// * `o` - Output vector
-    unsafe fn map_vmat<'a,'b,MP,MO,const M: usize,const K: usize>(&self,
-                                                        l:VectorView<'a,SL,K>,
-                                                        r:ColumnMajorMatrix<'b,SR,K,M>,
+    unsafe fn map_vmat<MP,MO,const M: usize,const K: usize>(&self,
+                                                        l:VectorView<'_,SL,K>,
+                                                        r:ColumnMajorMatrix<'_,SR,K,M>,
                                                         mapper:MP,
                                                         o:&mut OwnedVector<MO,M>) where MP: Mapper<Extent<M>,SO,MO>;
 }
@@ -556,8 +556,8 @@ pub trait SimdMatVec<SL,SR,SO> {
     /// * `r` - Right-hand side
     /// * `o` - Output vector
     unsafe fn matvec<'a,const N: usize,const K: usize>(&self,
-                                                l:MatrixView<'a,SL,N,K>,
-                                                r:VectorView<'a,SR,K>,
+                                                l:MatrixView<'_,SL,N,K>,
+                                                r:VectorView<'_,SR,K>,
                                                 o:&mut OwnedVector<SO,N>);
 }
 /// Matrix * Matrix Product kernel
@@ -569,8 +569,8 @@ pub trait SimdMatMulKernel<SL,SR,SO> {
     /// * `o` - Output matrix
     unsafe fn matmul<'a,const N: usize,const M: usize,const K: usize,const ROWS: usize,const COLS: usize>(
         &self,
-        l:MatrixView<'a,SL,N,K>,
-        r:ColumnMajorMatrix<'a,SR,K,M>,
+        l:MatrixView<'_,SL,N,K>,
+        r:ColumnMajorMatrix<'_,SR,K,M>,
         o:MatrixMutView<'a,SO,N,M>);
     /// Product of Submatrices by Tiles
     /// # Arguments
@@ -581,8 +581,8 @@ pub trait SimdMatMulKernel<SL,SR,SO> {
     /// * `acc` - Output matrix
     unsafe fn matmul_tile<'a,const N: usize,const M: usize,const K: usize,const ROWS: usize,const COLS: usize>(
         &self,
-        l:&MatrixView<'a,SL,N,K>,
-        r:&ColumnMajorMatrix<'a,SR,K,M>,
+        l:&MatrixView<'_,SL,N,K>,
+        r:&ColumnMajorMatrix<'_,SR,K,M>,
         rows:usize,
         cols:usize,
         i:usize,
@@ -598,8 +598,8 @@ pub trait SimdMatMul<SL,SR,SO> {
     /// * `r` - Right-hand side
     /// * `o` - Output matrix
     unsafe fn matmul<'a,const N: usize,const M: usize,const K: usize>(&self,
-                                                               l:MatrixView<'a,SL,N,K>,
-                                                               r:ColumnMajorMatrix<'a,SR,K,M>,
+                                                               l:MatrixView<'_,SL,N,K>,
+                                                               r:ColumnMajorMatrix<'_,SR,K,M>,
                                                                o:MatrixMutView<'a,SO,N,M>);
 }
 /// LinearCombination
@@ -799,19 +799,19 @@ pub trait SimdConvert<SS,SD>: SimdReg<SS> +
 pub trait SimdPromoteVector<SS,SD> {
     /// # Arguments
     /// * `s` - SIMD vector to upcast
-    unsafe fn promotion_vector<'a,const N: usize>(&self, s:VectorView<'a,SS,N>) -> OwnedVector<SD,N>;
+    unsafe fn promotion_vector<const N: usize>(&self, s:VectorView<'_,SS,N>) -> OwnedVector<SD,N>;
 }
 /// Downcast the registers for each element of a vector
 pub trait SimdDemoteVector<SS,SD> {
     /// # Arguments
     /// * `s` - SIMD vector to downcast
-    unsafe fn demotion_vector<'a,const N: usize>(&self, s:VectorView<'a,SS,N>) -> OwnedVector<SD,N>;
+    unsafe fn demotion_vector<const N: usize>(&self, s:VectorView<'_,SS,N>) -> OwnedVector<SD,N>;
 }
 /// Converting type the registers for each element of a vector
 pub trait SimdConvertVector<SS,SD> {
     /// # Arguments
     /// * `s` - SIMD vector to convert
-    unsafe fn convert_vector<'a,const N: usize>(&self, s:VectorView<'a,SS,N>) -> OwnedVector<SD,N>;
+    unsafe fn convert_vector<const N: usize>(&self, s:VectorView<'_,SS,N>) -> OwnedVector<SD,N>;
 }
 /// Returns the SIMD registers with their signs inverted
 pub trait SimdNeg<S>: SimdReg<S> {
@@ -1103,8 +1103,8 @@ pub(crate) mod kernel {
         /// # Arguments
         /// * `l` - Left hand side
         /// * `r` - Right hand side
-        fn combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
-            &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+        fn combination_query_vector_kernel<const N: usize, const LANES: usize>(
+            &self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>, operator: OP
         ) -> OwnedVector<SO, N>;
     }
 
@@ -1116,8 +1116,8 @@ pub(crate) mod kernel {
         /// # Arguments
         /// * `l` - Left hand side
         /// * `r` - Right hand side
-        fn unary_combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
-            &self, i: VectorView<'a, SI, N>, operator: OP
+        fn unary_combination_query_vector_kernel<const N: usize, const LANES: usize>(
+            &self, i: VectorView<'_, SI, N>, operator: OP
         ) -> OwnedVector<SO, N>;
     }
 }

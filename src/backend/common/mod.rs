@@ -524,7 +524,7 @@ impl<T,BE,OP> SimdQueryVector<T,T,T,OP,Homogeneous> for BE
           OP: SimdBinaryOperator<BE,T,T,Lhs=<BE as SimdReg<T>>::Reg, Rhs=<BE as SimdReg<T>>::Reg, Output=<BE as SimdReg<T>>::Reg, ScalarOutput = T>,
           (T,T,T): SupportedOperation<Kind=Homogeneous> {
     #[inline(always)]
-    unsafe fn query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>, r: VectorView<'b,T,N>,operator: &OP) -> OwnedVector<T,N> {
+    unsafe fn query_vector<const N: usize>(&self, l: VectorView<'_,T,N>, r: VectorView<'_,T,N>,operator: &OP) -> OwnedVector<T,N> {
         let mut rs = OwnedVector::from(Box::new([T::default(); N]));
 
         unsafe {
@@ -585,7 +585,7 @@ impl<SL,SR,SO,BE,OP> SimdQueryVector<SL,SR,SO,OP,Heterogeneous> for BE
           OP: SimdBinaryOperator<BE,SL,SR,ScalarOutput = SO>,
           (SL,SR,SO): SupportedOperation<Kind=Heterogeneous> {
     #[inline(always)]
-    unsafe fn query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>,operator: &OP) -> OwnedVector<SO,N> {
+    unsafe fn query_vector<const N: usize>(&self, l: VectorView<'_,SL,N>, r: VectorView<'_,SR,N>,operator: &OP) -> OwnedVector<SO,N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
         unsafe {
@@ -644,7 +644,7 @@ impl<SL,SR,SO,BE,OP> SimdQueryVector<SL,SR,SO,OP,Widen> for BE
           OP: SimdBinaryOperator<BE,SL,SR,Lhs=<Self as SimdReg<SL>>::Reg,Rhs=<Self as SimdReg<SR>>::Reg,ScalarOutput = SO>,
           (SL,SR,SO): SupportedOperation<Kind=Widen> {
     #[inline(always)]
-    unsafe fn query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>,operator: &OP) -> OwnedVector<SO,N> {
+    unsafe fn query_vector<const N: usize>(&self, l: VectorView<'_,SL,N>, r: VectorView<'_,SR,N>,operator: &OP) -> OwnedVector<SO,N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
         unsafe {
@@ -694,7 +694,7 @@ impl<T,BE,OP> SimdQueryAssignVector<T,T,OP,Homogeneous> for BE
       OP: SimdBinaryOperator<BE,T,T,ScalarOutput = T,Lhs=<Self as SimdReg<T>>::Reg,Rhs=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg>,
       (T,T,T): SupportedOperation<Kind=Homogeneous> {
     #[inline(always)]
-    unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,T,N>, r: VectorView<'b,T,N>,operator: &OP) {
+    unsafe fn query_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a,T,N>, r: VectorView<'_,T,N>,operator: &OP) {
         unsafe {
             let mut l = l;
 
@@ -745,7 +745,7 @@ impl<SL,SR,BE,OP> SimdQueryAssignVector<SL,SR,OP,Heterogeneous> for BE
               OP::Output: RegsCount,
               (SL,SR,SL): SupportedOperation<Kind=Heterogeneous> {
     #[inline(always)]
-    unsafe fn query_assign_vector<'a,'b,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'b,SR,N>,operator: &OP) {
+    unsafe fn query_assign_vector<'a,const N: usize>(&self, l: VectorMutView<'a,SL,N>, r: VectorView<'_,SR,N>,operator: &OP) {
         unsafe {
             let mut l = l;
 
@@ -792,7 +792,7 @@ impl<T,BE,OP> SimdScalarQueryVector<T,T,T,OP,Homogeneous> for BE
           OP: SimdUnaryOperator<BE,T,Input=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg,ScalarOutput = T>,
           (T,T,T): SupportedOperation<Kind=Homogeneous> {
     #[inline(always)]
-    unsafe fn scalar_query_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,T,N>,operator: &OP) -> OwnedVector<T,N> {
+    unsafe fn scalar_query_vector<const N: usize>(&self, l: VectorView<'_,T,N>,operator: &OP) -> OwnedVector<T,N> {
         let mut acc = OwnedVector::from(Box::new([T::default(); N]));
         {
             let rs = &mut acc;
@@ -1402,8 +1402,8 @@ impl<BE,OP,SL,SR,SO> SimdCombinationQueryVectorKernel<OP,SL,SR,SO> for BE
           SR: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    fn combination_query_vector_kernel<'a, 'b, const N: usize, const LANES: usize>(
-        &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+    fn combination_query_vector_kernel<const N: usize, const LANES: usize>(
+        &self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>, operator: OP
     ) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
@@ -1454,8 +1454,8 @@ impl<BE,OP,SI,SO> SimdUnaryCombinationQueryVectorKernel<OP,SI,SO> for BE
           SI: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    fn unary_combination_query_vector_kernel<'a, const N: usize, const LANES: usize>(
-        &self, l: VectorView<'a, SI, N>, operator: OP
+    fn unary_combination_query_vector_kernel<const N: usize, const LANES: usize>(
+        &self, l: VectorView<'_, SI, N>, operator: OP
     ) -> OwnedVector<SO, N> {
         let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
 
@@ -1553,7 +1553,7 @@ impl<T,OP,BE> SimdScalarQueryMatrix<T,T,T,OP,Homogeneous> for BE
       OP: SimdUnaryOperator<BE,T,Input=<BE as SimdReg<T>>::Reg,Output=<BE as SimdReg<T>>::Reg,ScalarOutput=T>,
       (T,T,T): SupportedOperation<Kind=Homogeneous> {
     #[inline(always)]
-    unsafe fn scalar_query_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixView<'a,T,N,M>, operator: &OP, acc: MatrixMutView<'a,T,N,M>) {
+    unsafe fn scalar_query_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixView<'_,T,N,M>, operator: &OP, acc: MatrixMutView<'a,T,N,M>) {
         let mut acc = acc;
 
         unsafe {
@@ -1609,7 +1609,7 @@ impl<SL,SR,SO,OP,BE> SimdScalarQueryMatrix<SL,SR,SO,OP,Widen> for BE
       <OP as SimdUnaryOperator<BE,SL>>::Output: RegsCount,
       (SL,SR,SO): SupportedOperation<Kind=Widen> {
     #[inline(always)]
-    unsafe fn scalar_query_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixView<'a,SL,N,M>, operator: &OP, acc: MatrixMutView<'a,SO,N,M>) {
+    unsafe fn scalar_query_matrix<'a,const N: usize,const M: usize>(&self, l: MatrixView<'_,SL,N,M>, operator: &OP, acc: MatrixMutView<'a,SO,N,M>) {
         let mut acc = acc;
 
         unsafe {
@@ -1755,7 +1755,7 @@ impl<SL,SR,SO,BE> SimdDotKernel<SL,SR,SO> for BE
           SO: From<SL> + From<SR> + Default + Mul<SO,Output=SO> + AddAssign,
           <Self as SimdPartialDot<SL,SR,SO>>::Output: Copy {
     #[inline(always)]
-    unsafe fn dot<'a, 'b, const N: usize, const COLS: usize>(&self, l: &VectorView<'a, SL, N>, r: VectorView<'b, SR, N>) -> SO {
+    unsafe fn dot<const N: usize, const COLS: usize>(&self, l: &VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> SO {
         let mut acc = [unsafe { <Self as SimdPartialDot<SL,SR,SO>>::zero_acc(self) };COLS];
 
         let ref_l = l.as_ref();
@@ -1824,7 +1824,7 @@ impl<SL,SR,SO,BE> SimdMatMulKernel<SL,SR,SO> for BE
           <BE as SimdPartialDot<SL,SR,SO>>::Output: Copy {
     #[inline(always)]
     unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize,const ROWS: usize,const COLS: usize>(
-        &self, l: MatrixView<'a, SL, N, K>, r: ColumnMajorMatrix<'a, SR, K, M>, acc: MatrixMutView<'a,SO, N, M>) {
+        &self, l: MatrixView<'_, SL, N, K>, r: ColumnMajorMatrix<'_, SR, K, M>, acc: MatrixMutView<'a,SO, N, M>) {
 
         let mut acc = acc;
 
@@ -1869,8 +1869,8 @@ impl<SL,SR,SO,BE> SimdMatMulKernel<SL,SR,SO> for BE
     #[inline(always)]
     unsafe fn matmul_tile<'a,const N: usize,const M: usize,const K: usize,const ROWS: usize,const COLS: usize>(
         &self,
-        l:&MatrixView<'a,SL,N,K>,
-        r:&ColumnMajorMatrix<'a,SR,K,M>,
+        l:&MatrixView<'_,SL,N,K>,
+        r:&ColumnMajorMatrix<'_,SR,K,M>,
         rows:usize,
         cols:usize,
         i:usize,

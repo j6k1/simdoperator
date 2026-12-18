@@ -1564,7 +1564,7 @@ impl<SL,SR,SO> SimdAddVector<SL,SR,SO> for Avx2
                 SimdQueryVector<SL,SR,SO,SimdAddOperator<SL,SR,SO,Avx2>,<(SL,SR,SO) as SupportedOperation>::Kind>,
                 (SL,SR,SO): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn add_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>)
+    unsafe fn add_vector<const N: usize>(&self, l: VectorView<'_,SL,N>, r: VectorView<'_,SR,N>)
         -> OwnedVector<SO,N> {
         unsafe {
             self.query_vector(l, r, &SimdAddOperator::new(self))
@@ -1576,7 +1576,7 @@ impl<SL,SR,SO> SimdSubVector<SL,SR,SO> for Avx2
                 SimdQueryVector<SL,SR,SO,SimdSubOperator<SL,SR,SO,Avx2>,<(SL,SR,SO) as SupportedOperation>::Kind>,
           (SL,SR,SO): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn sub_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>)
+    unsafe fn sub_vector<const N: usize>(&self, l: VectorView<'_,SL,N>, r: VectorView<'_,SR,N>)
                                                -> OwnedVector<SO,N> {
         unsafe {
             self.query_vector(l, r, &SimdSubOperator::new(self))
@@ -1588,7 +1588,7 @@ impl<SL,SR,SO> SimdMulVector<SL,SR,SO> for Avx2
                 SimdQueryVector<SL,SR,SO,SimdMulOperator<SL,SR,SO,Avx2>,<(SL,SR,SO) as SupportedOperation>::Kind>,
           (SL,SR,SO): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn mul_vector<'a,'b,const N: usize>(&self, l: VectorView<'a,SL,N>, r: VectorView<'b,SR,N>)
+    unsafe fn mul_vector<const N: usize>(&self, l: VectorView<'_,SL,N>, r: VectorView<'_,SR,N>)
                                                -> OwnedVector<SO,N> {
         unsafe {
             self.query_vector(l, r, &SimdMulOperator::new(self))
@@ -1791,7 +1791,7 @@ impl<SS,SD> SimdPromoteVector<SS,SD> for Avx2
           SD: From<SS>,
           (SS,SD): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn promotion_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdPromoteOperator::new(self)) }
     }
 }
@@ -1801,7 +1801,7 @@ impl<SS,SD> SimdDemoteVector<SS,SD> for Avx2
           SS: Assume<SD>,
           (SS,SD): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn demotion_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdDemoteOperator::new(self)) }
     }
 }
@@ -1811,7 +1811,7 @@ impl<SS,SD> SimdConvertVector<SS,SD> for Avx2
           SS: Assume<SD>,
           (SS,SD): SupportedOperation {
     #[target_feature(enable = "avx2")]
-    unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn convert_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe { self.unary_query_vector(s,&SimdConvertOperator::new(self)) }
     }
 }
@@ -1861,35 +1861,35 @@ impl<SL,SR,C> SimdLinearCombination<SL,SR,C> for Avx2
 impl SimdDot<i8,i8,i32> for Avx2
     where Self: SimdDotKernel<i8,i8,i32> {
     #[target_feature(enable = "avx2")]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, i8, N>, r: VectorView<'b, i8, N>) -> i32 {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, i8, N>, r: VectorView<'_, i8, N>) -> i32 {
         unsafe { <Self as SimdDotKernel<i8,i8,i32>>::dot::<N,{ <Self as SimdCols<i8>>::COLS * 2 }>(self, l, r) }
     }
 }
 impl SimdDot<i16,i16,i32> for Avx2
     where Self: SimdDotKernel<i16,i16,i32> {
     #[target_feature(enable = "avx2")]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, i16, N>, r: VectorView<'b, i16, N>) -> i32 {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, i16, N>, r: VectorView<'_, i16, N>) -> i32 {
         unsafe { <Self as SimdDotKernel<i16,i16,i32>>::dot::<N,{ <Self as SimdCols<i16>>::COLS * 2 }>(self, l, r) }
     }
 }
 impl SimdDot<i32,i32,i32> for Avx2
     where Self: SimdDotKernel<i32,i32,i32> {
     #[target_feature(enable = "avx2")]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, i32, N>, r: VectorView<'b, i32, N>) -> i32 {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, i32, N>, r: VectorView<'_, i32, N>) -> i32 {
         unsafe { <Self as SimdDotKernel<i32,i32,i32>>::dot::<N,{ <Self as SimdCols<i32>>::COLS * 2 }>(self, l, r) }
     }
 }
 impl SimdDot<f32,f32,f32> for Avx2
     where Self: SimdDotKernel<f32,f32,f32> {
     #[target_feature(enable = "avx2")]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, f32, N>, r: VectorView<'b, f32, N>) -> f32 {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, f32, N>, r: VectorView<'_, f32, N>) -> f32 {
         unsafe { <Self as SimdDotKernel<f32,f32,f32>>::dot::<N,{ <Self as SimdCols<f32>>::COLS * 2 }>(self, l, r) }
     }
 }
 impl SimdDot<f64,f64,f64> for Avx2
     where Self: SimdDotKernel<f64,f64,f64> {
     #[target_feature(enable = "avx2")]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, f64, N>, r: VectorView<'b, f64, N>) -> f64 {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, f64, N>, r: VectorView<'_, f64, N>) -> f64 {
         unsafe { <Self as SimdDotKernel<f64,f64,f64>>::dot::<N,{ <Self as SimdCols<f64>>::COLS * 2 }>(self, l, r) }
     }
 }
@@ -1897,7 +1897,7 @@ impl<SL,SR,SO> SimdMatVec<SL,SR,SO> for Avx2
     where Self: SimdDot<SL,SR,SO> {
 
     #[target_feature(enable = "avx2")]
-    unsafe fn matvec<'a, const N: usize, const K: usize>(&self, l: MatrixView<'a, SL, N, K>, r: VectorView<'a, SR, K>, o: &mut OwnedVector<SO, N>) {
+    unsafe fn matvec<'a, const N: usize, const K: usize>(&self, l: MatrixView<'_, SL, N, K>, r: VectorView<'_, SR, K>, o: &mut OwnedVector<SO, N>) {
         for (o,c) in o.as_mut().iter_mut().zip(l.as_ref().chunks_exact(K)) {
             let v = VectorView::from(<& [SL;K]>::try_from(c).unwrap());
             let r = r.clone();
@@ -1911,7 +1911,7 @@ impl<SL,SR,SO> SimdMatVec<SL,SR,SO> for Avx2
 impl<SL,SR,SO> SimdVMat<SL,SR,SO> for Avx2
     where Self: SimdDot<SL,SR,SO> {
     #[target_feature(enable = "avx2")]
-    unsafe fn vmat<'a,'b,const M: usize, const K: usize>(&self, l: VectorView<'a, SL, K>, r: ColumnMajorMatrix<'b, SR, K, M>, o: &mut OwnedVector<SO, M>) {
+    unsafe fn vmat<const M: usize, const K: usize>(&self, l: VectorView<'_, SL, K>, r: ColumnMajorMatrix<'_, SR, K, M>, o: &mut OwnedVector<SO, M>) {
         for (o,c) in o.as_mut().iter_mut().zip(r.as_ref().chunks_exact(K)) {
             let v = VectorView::from(<& [SR;K]>::try_from(c).unwrap());
 
@@ -1924,8 +1924,8 @@ impl<SL,SR,SO> SimdVMat<SL,SR,SO> for Avx2
 impl<SL,SR,SO> SimdMapVMat<SL,SR,SO> for Avx2
     where Self: SimdDot<SL,SR,SO> {
     #[target_feature(enable = "avx2")]
-    unsafe fn map_vmat<'a,'b,MP,MO,const M: usize, const K: usize>(&self, l: VectorView<'a, SL, K>,
-                                                                   r: ColumnMajorMatrix<'b, SR, K, M>,
+    unsafe fn map_vmat<MP,MO,const M: usize, const K: usize>(&self, l: VectorView<'_, SL, K>,
+                                                                   r: ColumnMajorMatrix<'_, SR, K, M>,
                                                                    mapper:MP,o: &mut OwnedVector<MO, M>) where MP: Mapper<Extent<M>,SO,MO> {
         let mut mapper = mapper;
 
@@ -1943,7 +1943,7 @@ impl SimdMatMul<i8,i8,i32> for Avx2
                 SimdRows<i8> +
                 SimdCols<i8> {
     #[target_feature(enable = "avx2")]
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, i8, N, K>, r: ColumnMajorMatrix<'a, i8, K, M>, o: MatrixMutView<'a, i32, N, M>) {
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, i8, N, K>, r: ColumnMajorMatrix<'_, i8, K, M>, o: MatrixMutView<'a, i32, N, M>) {
         unsafe {
             <Self as SimdMatMulKernel<i8,i8,i32>>::matmul::<N,M,K,{ <Self as SimdRows<i8>>::ROWS },{ <Self as SimdCols<i8>>::COLS * 2}>(
                 self,l,r,o
@@ -1956,7 +1956,7 @@ impl SimdMatMul<i16,i16,i32> for Avx2
                 SimdRows<i16> +
                 SimdCols<i16> {
     #[target_feature(enable = "avx2")]
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, i16, N, K>, r: ColumnMajorMatrix<'a, i16, K, M>, o: MatrixMutView<'a, i32, N, M>) {
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, i16, N, K>, r: ColumnMajorMatrix<'_, i16, K, M>, o: MatrixMutView<'a, i32, N, M>) {
         unsafe {
             <Self as SimdMatMulKernel<i16,i16,i32>>::matmul::<N,M,K,{ <Self as SimdRows<i16>>::ROWS },{ <Self as SimdCols<i16>>::COLS * 2}>(
                 self,l,r,o
@@ -1969,9 +1969,35 @@ impl SimdMatMul<i32,i32,i32> for Avx2
                 SimdRows<i32> +
                 SimdCols<i32> {
     #[target_feature(enable = "avx2")]
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, i32, N, K>, r: ColumnMajorMatrix<'a, i32, K, M>, o: MatrixMutView<'a, i32, N, M>) {
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, i32, N, K>, r: ColumnMajorMatrix<'_, i32, K, M>, o: MatrixMutView<'a, i32, N, M>) {
         unsafe {
             <Self as SimdMatMulKernel<i32,i32,i32>>::matmul::<N,M,K,{ <Self as SimdRows<i32>>::ROWS },{ <Self as SimdCols<i32>>::COLS * 2}>(
+                self,l,r,o
+            );
+        }
+    }
+}
+impl SimdMatMul<f32,f32,f32> for Avx2
+    where Self: SimdMatMulKernel<f32,f32,f32> +
+                SimdRows<f32> +
+                SimdCols<f32> {
+    #[target_feature(enable = "avx2")]
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, f32, N, K>, r: ColumnMajorMatrix<'_, f32, K, M>, o: MatrixMutView<'a, f32, N, M>) {
+        unsafe {
+            <Self as SimdMatMulKernel<f32,f32,f32>>::matmul::<N,M,K,{ <Self as SimdRows<f32>>::ROWS },{ <Self as SimdCols<f32>>::COLS * 2}>(
+                self,l,r,o
+            );
+        }
+    }
+}
+impl SimdMatMul<f64,f64,f64> for Avx2
+    where Self: SimdMatMulKernel<f64,f64,f64> +
+                SimdRows<f64> +
+                SimdCols<f64> {
+    #[target_feature(enable = "avx2")]
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, f64, N, K>, r: ColumnMajorMatrix<'_, f64, K, M>, o: MatrixMutView<'a, f64, N, M>) {
+        unsafe {
+            <Self as SimdMatMulKernel<f64,f64,f64>>::matmul::<N,M,K,{ <Self as SimdRows<f64>>::ROWS },{ <Self as SimdCols<f64>>::COLS * 2}>(
                 self,l,r,o
             );
         }
@@ -1982,8 +2008,8 @@ impl<SL,SR,SO> SimdOuterProduct<SL,SR,SO> for Avx2
                 SimdScalarMulVectorInto<SR,SL,SO>,
           SL: Copy {
     #[target_feature(enable = "avx2")]
-    unsafe fn outer_product<'a, const N: usize, const M: usize>(&self, l: VectorView<'a, SL, N>,
-                                                                r: VectorView<'a, SR, M>,
+    unsafe fn outer_product<'a, const N: usize, const M: usize>(&self, l: VectorView<'_, SL, N>,
+                                                                r: VectorView<'_, SR, M>,
                                                                 o: MatrixMutView<'a, SO, N, M>) {
         let mut o = o;
 
@@ -2003,8 +2029,8 @@ impl<OP,SL,SR,SO> SimdCombinationQueryVector<OP,SL,SR,SO> for Avx2
           SR: Copy,
           SO: Default + Copy {
     #[target_feature(enable = "avx2")]
-    unsafe fn combination_query_vector<'a, 'b, const N: usize>(
-        &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+    unsafe fn combination_query_vector<const N: usize>(
+        &self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>, operator: OP
     ) -> OwnedVector<SO,N> {
         self.combination_query_vector_kernel::<N,{ <Self as SimdLanes<i8>>::LANES }>(l, r, operator.to_simd_operator(self))
     }
@@ -2016,36 +2042,10 @@ impl<OP,SI,SO> SimdUnaryCombinationQueryVector<OP,SI,SO> for Avx2
           SI: Copy,
           SO: Default + Copy {
     #[target_feature(enable = "avx2")]
-    unsafe fn unary_combination_query_vector<'a, const N: usize>(
-        &self, i: VectorView<'a, SI, N>, operator: OP
+    unsafe fn unary_combination_query_vector<const N: usize>(
+        &self, i: VectorView<'_, SI, N>, operator: OP
     ) -> OwnedVector<SO,N> {
         self.unary_combination_query_vector_kernel::<N,{ <Self as SimdLanes<i8>>::LANES }>(i, operator.to_simd_operator(self))
-    }
-}
-impl SimdMatMul<f32,f32,f32> for Avx2
-    where Self: SimdMatMulKernel<f32,f32,f32> +
-                SimdRows<f32> +
-                SimdCols<f32> {
-    #[target_feature(enable = "avx2")]
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, f32, N, K>, r: ColumnMajorMatrix<'a, f32, K, M>, o: MatrixMutView<'a, f32, N, M>) {
-        unsafe {
-            <Self as SimdMatMulKernel<f32,f32,f32>>::matmul::<N,M,K,{ <Self as SimdRows<f32>>::ROWS },{ <Self as SimdCols<f32>>::COLS * 2}>(
-                self,l,r,o
-            );
-        }
-    }
-}
-impl SimdMatMul<f64,f64,f64> for Avx2
-    where Self: SimdMatMulKernel<f64,f64,f64> +
-                SimdRows<f64> +
-                SimdCols<f64> {
-    #[target_feature(enable = "avx2")]
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, f64, N, K>, r: ColumnMajorMatrix<'a, f64, K, M>, o: MatrixMutView<'a, f64, N, M>) {
-        unsafe {
-            <Self as SimdMatMulKernel<f64,f64,f64>>::matmul::<N,M,K,{ <Self as SimdRows<f64>>::ROWS },{ <Self as SimdCols<f64>>::COLS * 2}>(
-                self,l,r,o
-            );
-        }
     }
 }
 impl<SL,SR,SO> SimdResolveBinaryOperator<AddOperator<SL,SR,SO>,SL,SR,SO> for Avx2

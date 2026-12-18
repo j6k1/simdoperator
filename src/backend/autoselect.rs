@@ -54,8 +54,8 @@ impl<OP,SL,SR,SO> SimdCombinationQueryVector<OP,SL,SR,SO> for AutoSelect
           SR: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    unsafe fn combination_query_vector<'a, 'b, const N: usize>(
-        &self, l: VectorView<'a, SL, N>, r: VectorView<'b, SR, N>, operator: OP
+    unsafe fn combination_query_vector<const N: usize>(
+        &self, l: VectorView<'_, SL, N>, r: VectorView<'_, SR, N>, operator: OP
     ) -> OwnedVector<SO,N> {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
@@ -71,8 +71,8 @@ impl<OP,SI,SO> SimdUnaryCombinationQueryVector<OP,SI,SO> for AutoSelect
           SI: Copy,
           SO: Default + Copy {
     #[inline(always)]
-    unsafe fn unary_combination_query_vector<'a, 'b, const N: usize>(
-        &self, i: VectorView<'b, SI, N>, operator: OP
+    unsafe fn unary_combination_query_vector<const N: usize>(
+        &self, i: VectorView<'_, SI, N>, operator: OP
     ) -> OwnedVector<SO,N> {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
@@ -258,7 +258,7 @@ impl<T> SimdShrVector<T> for AutoSelect
 impl<SS,SD> SimdPromoteVector<SS,SD> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdPromoteVector<SS,SD> {
     #[inline(always)]
-    unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn promotion_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe {
             match self.selected {
                 SelectedBackend::Avx2(ref backend) => {
@@ -271,7 +271,7 @@ impl<SS,SD> SimdPromoteVector<SS,SD> for AutoSelect
 impl<SS,SD> SimdDemoteVector<SS,SD> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdDemoteVector<SS,SD> {
     #[inline(always)]
-    unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn demotion_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe {
             match self.selected {
                 SelectedBackend::Avx2(ref backend) => {
@@ -284,7 +284,7 @@ impl<SS,SD> SimdDemoteVector<SS,SD> for AutoSelect
 impl<SS,SD> SimdConvertVector<SS,SD> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdConvertVector<SS,SD> {
     #[inline(always)]
-    unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+    unsafe fn convert_vector<const N: usize>(&self, s: VectorView<'_, SS, N>) -> OwnedVector<SD, N> {
         unsafe {
             match self.selected {
                 SelectedBackend::Avx2(ref backend) => {
@@ -349,7 +349,7 @@ impl<SL,SR,C> SimdLinearCombination<SL,SR,C> for AutoSelect
 impl<SL,SR,SO> SimdDot<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdDot<SL,SR,SO> {
     #[inline(always)]
-    unsafe fn dot<'a, 'b, const N: usize>(&self, l: &VectorView<'a, SL, N>, r: VectorView<'b, SR, N>) -> SO {
+    unsafe fn dot<const N: usize>(&self, l: &VectorView<'_, SL, N>, r: VectorView<'_, SR, N>) -> SO {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.dot(l,r) }
@@ -360,7 +360,7 @@ impl<SL,SR,SO> SimdDot<SL,SR,SO> for AutoSelect
 impl<SL,SR,SO> SimdMatVec<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdMatVec<SL,SR,SO> {
     #[inline(always)]
-    unsafe fn matvec<'a, const N: usize, const K: usize>(&self, l: MatrixView<'a, SL, N, K>, r: VectorView<'a, SR, K>, o: &mut OwnedVector<SO, N>) {
+    unsafe fn matvec<const N: usize, const K: usize>(&self, l: MatrixView<'_, SL, N, K>, r: VectorView<'_, SR, K>, o: &mut OwnedVector<SO, N>) {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.matvec(l,r,o) }
@@ -371,7 +371,7 @@ impl<SL,SR,SO> SimdMatVec<SL,SR,SO> for AutoSelect
 impl<SL,SR,SO> SimdVMat<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdVMat<SL,SR,SO> {
     #[inline(always)]
-    unsafe fn vmat<'a, 'b, const M: usize, const K: usize>(&self, l: VectorView<'a, SL, K>, r: ColumnMajorMatrix<'b, SR, K, M>, o: &mut OwnedVector<SO, M>) {
+    unsafe fn vmat<const M: usize, const K: usize>(&self, l: VectorView<'_, SL, K>, r: ColumnMajorMatrix<'_, SR, K, M>, o: &mut OwnedVector<SO, M>) {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.vmat(l,r,o) }
@@ -382,8 +382,8 @@ impl<SL,SR,SO> SimdVMat<SL,SR,SO> for AutoSelect
 impl<SL,SR,SO> SimdMapVMat<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdMapVMat<SL,SR,SO> {
     #[inline(always)]
-    unsafe fn map_vmat<'a,'b,MP,MO,const M: usize, const K: usize>(&self, l: VectorView<'a, SL, K>,
-                                                                   r: ColumnMajorMatrix<'b, SR, K, M>,
+    unsafe fn map_vmat<MP,MO,const M: usize, const K: usize>(&self, l: VectorView<'_, SL, K>,
+                                                                   r: ColumnMajorMatrix<'_, SR, K, M>,
                                                                    mapper:MP,o: &mut OwnedVector<MO, M>) where MP: Mapper<Extent<M>,SO,MO> {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
@@ -394,7 +394,7 @@ impl<SL,SR,SO> SimdMapVMat<SL,SR,SO> for AutoSelect
 }
 impl<SL,SR,SO> SimdMatMul<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdMatMul<SL,SR,SO> {
-    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'a, SL, N, K>, r: ColumnMajorMatrix<'a, SR, K, M>, o: MatrixMutView<'a, SO, N, M>) {
+    unsafe fn matmul<'a, const N: usize, const M: usize, const K: usize>(&self, l: MatrixView<'_, SL, N, K>, r: ColumnMajorMatrix<'_, SR, K, M>, o: MatrixMutView<'a, SO, N, M>) {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
                 unsafe { backend.matmul(l,r,o) }
@@ -406,8 +406,8 @@ impl<SL,SR,SO> SimdOuterProduct<SL,SR,SO> for AutoSelect
     where Avx2: Backend + NativeBackend + SimdOuterProduct<SL,SR,SO>
 {
     #[inline(always)]
-    unsafe fn outer_product<'a, const N: usize, const M: usize>(&self, l: VectorView<'a, SL, N>,
-                                                                r: VectorView<'a, SR, M>,
+    unsafe fn outer_product<'a,const N: usize, const M: usize>(&self, l: VectorView<'_, SL, N>,
+                                                                r: VectorView<'_, SR, M>,
                                                                 o: MatrixMutView<'a, SO, N, M>) {
         match self.selected {
             SelectedBackend::Avx2(ref backend) => {
