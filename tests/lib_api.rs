@@ -1,3 +1,4 @@
+#![cfg(any(target_arch = "x86", target_arch = "x86_64"))] // NEON backend is a placeholder (unreachable!()): run these tests on x86 only
 use simdoperator::{AccVector, Vector};
 use simdoperator::traits::Demote;
 

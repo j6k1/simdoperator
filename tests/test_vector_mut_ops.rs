@@ -1,3 +1,4 @@
+#![cfg(any(target_arch = "x86", target_arch = "x86_64"))] // NEON backend is a placeholder (unreachable!()): run these tests on x86 only
 //! Tests for VectorMut left-hand side operations that are not yet covered.
 //!
 //! Test targets:

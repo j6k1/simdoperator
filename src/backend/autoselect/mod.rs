@@ -1,6 +1,9 @@
 //! Automatically select the best backend for the current CPU.
 
+#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
 use crate::backend::avx2::Avx2;
+#[cfg(any(target_arch = "aarch64", target_arch = "arm"))]
+use crate::backend::neon::Neon;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
 
