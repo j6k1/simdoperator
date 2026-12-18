@@ -257,6 +257,14 @@ pub trait SimdUnaryQueryVector<SI,SO,OP,K> {
     /// * `i` - input vector
     unsafe fn unary_query_vector<const N: usize>(&self, i:VectorView<'_,SI,N>, operator:&OP) -> OwnedVector<SO,N>;
 }
+/// The property whereby operations that do not require the value
+/// on the right-hand side are applied to each component of a matrix
+pub trait SimdUnaryQueryMatrix<SS,SD,OP,K> {
+    ///
+    /// # Arguments
+    /// * `s` - Matrix to convert the data types of each element of
+    unsafe fn unary_query_matrix<'a,const N: usize,const M: usize>(&self, s:MatrixView<'_,SS,N,M>, acc:MatrixMutView<'a,SD,N,M>, operator:&OP);
+}
 /// The property of applying bitwise operations to vectors
 pub trait SimdBitOpQueryVector<T,OP> where Self: SimdReg<T> {
     ///
@@ -486,7 +494,7 @@ pub trait SimdConvertMatrix<SS,SD> {
     ///
     /// # Arguments
     /// * `s` - Matrix to convert the data types of each element of
-    unsafe fn convert_matrix<'a,const N: usize,const M: usize>(&self, s:MatrixView<'a,SS,N,M>, acc:MatrixMutView<'a,SD,N,M>);
+    unsafe fn convert_matrix<'a,const N: usize,const M: usize>(&self, s:MatrixView<'_,SS,N,M>, acc:MatrixMutView<'a,SD,N,M>);
 }
 /// Calculating the dot product of two vectors kernel
 pub trait SimdDotKernel<SL,SR,SO> {
