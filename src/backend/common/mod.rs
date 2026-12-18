@@ -5,7 +5,7 @@ pub mod operator;
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::ops::{Add, AddAssign, Mul};
-use crate::traits::{SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitXor, BitsShl, BitsShr, SimdShr, Assume, SupportedOperation, FoldRegs, SimdOuterProduct, SimdShiftWidth, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector, SimdScalarQueryAssignVector, SimdScalarQueryVectorInto, SimdScalarQueryMatrix, SimdScalarQueryAssignMatrix, SimdUnaryQueryVector, SimdBitOpQueryVector, SimdQueryAssignMatrix, SimdUnaryQueryMatrix};
+use crate::traits::{SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitXor, BitsShl, BitsShr, SimdShr, Assume, SupportedOperation, FoldRegs, SimdShiftWidth, SimdLoadSeq, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector, SimdScalarQueryAssignVector, SimdScalarQueryVectorInto, SimdScalarQueryMatrix, SimdScalarQueryAssignMatrix, SimdUnaryQueryVector, SimdBitOpQueryVector, SimdQueryAssignMatrix, SimdUnaryQueryMatrix};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
@@ -1806,23 +1806,6 @@ impl<SL,SR,SO,BE> SimdDotKernel<SL,SR,SO> for BE
             }
 
             sum
-        }
-    }
-}
-impl<SL, SR, SO,BE> SimdOuterProduct<SL,SR,SO> for BE
-    where BE: Backend +
-              SimdScalarMulVectorInto<SR,SL,SO>,
-          SL: Copy {
-    #[inline(always)]
-    unsafe fn outer_product<'a, const N: usize, const M: usize>(&self, l: VectorView<'a, SL, N>,
-                                                         r: VectorView<'a, SR, M>,
-                                                         o: MatrixMutView<'a, SO, N, M>) {
-        let mut o = o;
-
-        unsafe {
-            for (row,&l) in o.as_mut().chunks_exact_mut(M).zip(l.as_ref().iter()) {
-                <Self as SimdScalarMulVectorInto<SR,SL,SO>>::scalarmul_vector_into(self,&r,l,row.try_into().unwrap());
-            }
         }
     }
 }

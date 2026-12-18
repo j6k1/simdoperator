@@ -3,8 +3,7 @@
 use rayon::iter::ParallelIterator;
 use std::ops::{Add, AddAssign, BitAnd, BitOr, BitXor, Index, IndexMut, Mul, MulAssign, Not, Shl, Shr, Sub, SubAssign};
 use rayon::prelude::{ParallelSliceMut, IndexedParallelIterator};
-use crate::backend::autoselect::{AutoSelect, SelectedBackend};
-use crate::backend::avx2::Avx2;
+use crate::backend::autoselect::{AutoSelect};
 use crate::error::{InstantiationError, TryFromSliceError};
 use crate::backend::common::{Backend, Extent};
 use crate::traits::{BindBackend, BitsBitAnd, BitsBitOr, BitsBitXor, Demote, MatrixSize, Dot, IsScalar, NativeBackend, Product, Promote, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdConvertMatrix, SimdConvertVector, SimdDemoteVector, SimdDot, SimdMatMul, SimdMatVec, SimdMulAssignVector, SimdMulVector, SimdOuterProduct, SimdPromoteVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulMatrix, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdVMat, ToColumnMajor, Transpose, MapProduct, Mapper, SimdMapVMat, BinaryQuery, SimdCombinationQueryVector, LinearCombination, SimdLinearCombination, Sign, UnaryQuery, SimdUnaryCombinationQueryVector, SupportedOperation};
@@ -1598,21 +1597,8 @@ impl<'a,BE,SL,SR,const N: usize,const M: usize> From<Matrix<'a,SL,N,M,BE>> for A
         acc.bind::<BE>().unwrap()
     }
 }
-impl<'a,SL,SR,SO,const N: usize> Dot<Vector<'a,SR,N,AutoSelect>,SO> for Vector<'a,SL,N,AutoSelect>
-    where Avx2: Backend + SimdDot<SL,SR,SO>,
-          for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,AutoSelect>>,
-          for<'b> VectorView<'b,SR,N>: From<&'b Vector<'b,SR,N,AutoSelect>> {
-    #[inline(always)]
-    fn dot(&self,r:Vector<'_,SR,N,AutoSelect>) -> SO {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.dot(&self.into(), (&r).into())
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,SO,const N: usize> Dot<Vector<'a,SR,N,BE>,SO> for Vector<'a,SL,N,BE>
-    where BE: Backend + NativeBackend + SimdDot<SL,SR,SO>,
+    where BE: Backend + SimdDot<SL,SR,SO>,
           for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,BE>>,
           for<'b> VectorView<'b,SR,N>: From<&'b Vector<'b,SR,N,BE>> {
     #[inline(always)]
@@ -1620,29 +1606,9 @@ impl<'a,BE,SL,SR,SO,const N: usize> Dot<Vector<'a,SR,N,BE>,SO> for Vector<'a,SL,
         unsafe { self.backend.dot(&self.into(),(&r).into()) }
     }
 }
-impl<'a,SL,SR,SO,const N: usize,const M: usize> Product<Vector<'a,SR,M,AutoSelect>,AccMatrix<SO,N,M,AutoSelect>>
-    for Vector<'a,SL,N,AutoSelect>
-    where Avx2: Backend + SimdOuterProduct<SL,SR,SO>,
-          SO: Default + Copy + Clone + 'static,
-          for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,AutoSelect>>,
-          for<'b> VectorView<'b,SR,M>: From<&'b Vector<'b,SR,M,AutoSelect>>,
-          for<'b> MatrixMutView<'b,SO,N,M>: From<&'b mut OwnedMatrix<SO,N,M>> {
-    #[inline(always)]
-    fn product(&self,r:Vector<'a,SR,M,AutoSelect>) -> AccMatrix<SO,N,M,AutoSelect> {
-        let mut o = OwnedMatrix::<SO,N,M>::default();
-
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.outer_product(self.into(),(&r).into(),(&mut o).into()) };
-            }
-        }
-
-        o.bind_auto().unwrap()
-    }
-}
 impl<'a,BE,SL,SR,SO,const N: usize,const M: usize> Product<Vector<'a,SR,M,BE>,AccMatrix<SO,N,M,BE>>
     for Vector<'a,SL,N,BE>
-    where BE: Backend + NativeBackend + SimdOuterProduct<SL,SR,SO>,
+    where BE: Backend + SimdOuterProduct<SL,SR,SO>,
           SO: Default + Copy + Clone + 'static,
           for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,BE>>,
           for<'b> VectorView<'b,SR,M>: From<&'b Vector<'b,SR,M,BE>>,
@@ -1655,26 +1621,9 @@ impl<'a,BE,SL,SR,SO,const N: usize,const M: usize> Product<Vector<'a,SR,M,BE>,Ac
         o.bind::<BE>().unwrap()
     }
 }
-impl<'a,'b,SL,SR,SO,const M: usize,const K: usize> Product<ColumnMajorMatrix<'b,SR,K,M>,AccVector<SO,M,AutoSelect>>
-    for Vector<'a,SL,K,AutoSelect>
-    where Avx2: Backend + SimdVMat<SL,SR,SO>,
-          SO: Default + Copy + Clone + 'static {
-    #[inline(always)]
-    fn product(&self,r:ColumnMajorMatrix<'b,SR,K,M>) -> AccVector<SO,M,AutoSelect> {
-        let mut o = OwnedVector::<SO,M>::default();
-
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.vmat(self.into(),r,&mut o) };
-            }
-        }
-
-        o.bind_auto().unwrap()
-    }
-}
 impl<'a,'b,BE,SL,SR,SO,const M: usize,const K: usize> Product<ColumnMajorMatrix<'b,SR,K,M>,AccVector<SO,M,BE>>
     for Vector<'a,SL,K,BE>
-    where BE: Backend + NativeBackend + SimdVMat<SL,SR,SO>,
+    where BE: Backend + SimdVMat<SL,SR,SO>,
           SO: Default + Copy + Clone + 'static {
     #[inline(always)]
     fn product(&self,r:ColumnMajorMatrix<'b,SR,K,M>) -> AccVector<SO,M,BE> {
@@ -1685,29 +1634,9 @@ impl<'a,'b,BE,SL,SR,SO,const M: usize,const K: usize> Product<ColumnMajorMatrix<
         o.bind::<BE>().unwrap()
     }
 }
-impl<'a,'b,SL,SR,SO,const M: usize,const K: usize> MapProduct<ColumnMajorMatrix<'b,SR,K,M>,SO>
-    for Vector<'a,SL,K,AutoSelect>
-    where Avx2: Backend + SimdMapVMat<SL,SR,SO>,
-          SO: Default + Copy + Clone + 'static {
-    type Output<MO> = AccVector<MO,M,AutoSelect>;
-    type Dim = Extent<M>;
-    #[inline(always)]
-    fn map_product<MP,MO>(&self,r:ColumnMajorMatrix<'b,SR,K,M>,mapper:MP) -> AccVector<MO,M,AutoSelect>
-        where MP: Mapper<Extent<M>,SO,MO>, MO: Clone + Copy + Default + 'static {
-        let mut o = OwnedVector::<MO,M>::default();
-
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.map_vmat(self.into(),r,mapper,&mut o) };
-            }
-        }
-
-        o.bind_auto().unwrap()
-    }
-}
 impl<'a,'b,BE,SL,SR,SO,const M: usize,const K: usize> MapProduct<ColumnMajorMatrix<'b,SR,K,M>,SO>
     for Vector<'a,SL,K,BE>
-    where BE: Backend + NativeBackend + SimdMapVMat<SL,SR,SO>,
+    where BE: Backend + SimdMapVMat<SL,SR,SO>,
           SO: Default + Copy + Clone + 'static {
     type Output<MO> = AccVector<MO,M,BE>;
     type Dim = Extent<M>;
@@ -1721,26 +1650,9 @@ impl<'a,'b,BE,SL,SR,SO,const M: usize,const K: usize> MapProduct<ColumnMajorMatr
         o.bind::<BE>().unwrap()
     }
 }
-impl<'a,SL,SR,SO,const N: usize,const K: usize> Product<Vector<'a,SR,K,AutoSelect>,AccVector<SO,N,AutoSelect>>
-    for Matrix<'a,SL,N,K,AutoSelect>
-    where Avx2: Backend + SimdMatVec<SL,SR,SO>,
-          SO: Default + Copy + Clone + 'static {
-    #[inline(always)]
-    fn product(&self, r: Vector<'a,SR,K,AutoSelect>) -> AccVector<SO,N,AutoSelect> {
-        let mut o = OwnedVector::<SO,N>::default();
-
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => {
-                unsafe { backend.matvec(self.into(),(&r).into(),&mut o) };
-            }
-        }
-
-        o.bind_auto().unwrap()
-    }
-}
 impl<'a,BE,SL,SR,SO,const N: usize,const K: usize> Product<Vector<'a,SR,K,BE>,AccVector<SO,N,BE>>
     for Matrix<'a,SL,N,K,BE>
-    where BE: Backend + NativeBackend + SimdMatVec<SL,SR,SO>,
+    where BE: Backend + SimdMatVec<SL,SR,SO>,
         SO: Default + Copy + Clone + 'static,
         for<'b> MatrixView<'b,SL,N,K>: From<&'b Matrix<'b,SL,N,K,BE>>,
         for<'b> VectorView<'b,SR,K>: From<&'b Vector<'b,SR,K,BE>> {
@@ -1768,31 +1680,9 @@ impl<'a,BE,SL,SR,SO,const N: usize,const K: usize> Product<Vector<'a,SR,K,BE>,Ac
         o.bind::<BE>().unwrap()
     }
 }
-impl<'a,SL,SR,SO,const N: usize,const M: usize,const K: usize> Product<ColumnMajorMatrix<'a,SR,K,M>,AccMatrix<SO,N,M,AutoSelect>>
-    for Matrix<'a,SL,N,K,AutoSelect>
-    where Avx2: Backend + SimdMatMul<SL,SR,SO>,
-          SO: Default + Copy + Clone + 'static,
-          for<'b> MatrixMutView<'b,SL,N,K>: From<&'b mut OwnedMatrix<SL,N,K>>,
-          for<'b> MatrixView<'b,SL,N,K>: From<&'b Matrix<'b,SL,N,K,AutoSelect>> {
-    #[inline(always)]
-    fn product(&self, r: ColumnMajorMatrix<'a,SR,K,M>) -> AccMatrix<SO,N,M,AutoSelect> {
-        let mut o = OwnedMatrix::<SO,N,M>::default();
-        {
-            let o = (&mut o).into();
-
-            match self.backend.selected {
-                SelectedBackend::Avx2(ref backend) => {
-                    unsafe { backend.matmul(self.into(),r,o) };
-                }
-            }
-        }
-
-        o.bind_auto().unwrap()
-    }
-}
 impl<'a,BE,SL,SR,SO,const N: usize,const M: usize,const K: usize> Product<ColumnMajorMatrix<'a,SR,K,M>,AccMatrix<SO,N,M,BE>>
     for Matrix<'a,SL,N,K,BE>
-    where BE: Backend + NativeBackend + SimdMatMul<SL,SR,SO>,
+    where BE: Backend + SimdMatMul<SL,SR,SO>,
           SL: Copy,
           SR: Copy,
           SO: Default + From<SL> + From<SR> + Mul<SO,Output=SO> + Copy + Clone + 'static,
@@ -1861,24 +1751,8 @@ impl<'a,BE,SI,SO,const N: usize> UnaryQuery<BE,SI,SO> for AccVector<SI,N,BE>
         Vector::<SI,N,BE>::from(&self).unary_query(op)
     }
 }
-impl<'b,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for VectorMut<'_,SL,N,AutoSelect>
-    where Avx2: Backend + SimdLinearCombination<SL,SR,S> + Clone,
-          S: Sign {
-    #[inline(always)]
-    fn linear_combination<'v>(&mut self, lines: &'v [(VectorView<'b,SR,N>,S)]) {
-        unsafe {
-            let backend = self.backend.selected_backend();
-
-            match backend {
-                SelectedBackend::Avx2(backend) => {
-                    backend.linear_combination(self.into(), lines)
-                },
-            }
-        }
-    }
-}
 impl<'b,BE,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for VectorMut<'_,SL,N,BE>
-    where BE: Backend + NativeBackend + Clone +
+    where BE: Backend + Clone +
               SimdLinearCombination<SL,SR,S>,
           S: Sign
 {
@@ -1891,24 +1765,8 @@ impl<'b,BE,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for 
         }
     }
 }
-impl<'b,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for AccVector<SL,N,AutoSelect>
-    where Avx2: Backend + SimdLinearCombination<SL,SR,S> + Clone,
-          S: Sign {
-    #[inline(always)]
-    fn linear_combination<'v>(&mut self, lines: &'v [(VectorView<'b,SR,N>,S)]) {
-        unsafe {
-            let backend = self.backend.selected_backend();
-
-            match backend {
-                SelectedBackend::Avx2(backend) => {
-                    backend.linear_combination(self.into(), lines)
-                },
-            }
-        }
-    }
-}
 impl<'b,BE,SL,SR,S,const N: usize> LinearCombination<VectorView<'b,SR,N>,S> for AccVector<SL,N,BE>
-    where BE: Backend + NativeBackend + Clone +
+    where BE: Backend + Clone +
               SimdLinearCombination<SL,SR,S>,
           S: Sign {
     #[inline(always)]
