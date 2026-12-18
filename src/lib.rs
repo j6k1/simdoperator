@@ -1418,127 +1418,57 @@ impl<'a,BE,T,const N: usize> Shr<usize> for AccVector<T,N,BE>
         Vector::<T,N,BE>::from(&self).shr(rhs)
     }
 }
-impl<'a,SL,SR,const N: usize> Promote<AccVector<SR,N>> for Vector<'a,SL,N,AutoSelect>
-    where SL: 'static,
-          SR: 'static,
-          Avx2: Backend + SimdPromoteVector<SL,SR>,
-          for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,AutoSelect>> {
-    #[inline(always)]
-    fn promotion(self) -> AccVector<SR,N,AutoSelect> {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.promotion_vector((&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> Promote<AccVector<SR,N,BE>> for Vector<'a,SL,N,BE>
     where SL: 'static,
           SR: 'static,
-          BE: Backend + NativeBackend + SimdPromoteVector<SL,SR>,
+          BE: Backend + SimdPromoteVector<SL,SR>,
           for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,BE>> {
     #[inline(always)]
     fn promotion(self) -> AccVector<SR,N,BE> {
         unsafe { self.backend.promotion_vector((&self).into()).bind::<BE>().unwrap() }
     }
 }
-impl<SL,SR,const N: usize> Promote<AccVector<SR,N>> for AccVector<SL,N,AutoSelect>
-    where Avx2: Backend + NativeBackend + SimdPromoteVector<SL,SR>,
-          for<'a> Vector<'a,SL,N,AutoSelect>: Promote<AccVector<SR,N,AutoSelect>> {
-    #[inline(always)]
-    fn promotion(self) -> AccVector<SR,N,AutoSelect> {
-        Vector::<SL,N,AutoSelect>::from(&self).promotion()
-    }
-}
 impl<BE,SL,SR,const N: usize> Promote<AccVector<SR,N,BE>> for AccVector<SL,N,BE>
-    where BE: Backend + NativeBackend + SimdPromoteVector<SL,SR> + Clone,
+    where BE: Backend + SimdPromoteVector<SL,SR> + Clone,
           for<'a> Vector<'a,SL,N,BE>: Promote<AccVector<SR,N,BE>> {
     #[inline(always)]
     fn promotion(self) -> AccVector<SR,N,BE> {
         Vector::<SL,N,BE>::from(&self).promotion()
     }
 }
-impl<'a,SL,SR,const N: usize> Demote<AccVector<SR,N,AutoSelect>> for Vector<'a,SL,N,AutoSelect>
-    where SL: 'static,
-          SR: 'static,
-          Avx2: Backend + SimdDemoteVector<SL,SR> {
-    #[inline(always)]
-    fn demotion(self) -> AccVector<SR,N,AutoSelect> {
-        match self.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.demotion_vector((&self).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> Demote<AccVector<SR,N,BE>> for Vector<'a,SL,N,BE>
     where SL: 'static,
           SR: 'static,
-          BE: Backend + NativeBackend + SimdDemoteVector<SL,SR> {
+          BE: Backend + SimdDemoteVector<SL,SR> {
     #[inline(always)]
     fn demotion(self) -> AccVector<SR,N,BE> {
         unsafe { self.backend.demotion_vector((&self).into()).bind::<BE>().unwrap() }
     }
 }
-impl<SL,SR,const N: usize> Demote<AccVector<SR,N,AutoSelect>> for AccVector<SL,N,AutoSelect>
-    where SL: 'static,
-          SR: 'static,
-          Avx2: Backend + SimdDemoteVector<SL,SR>,
-          for<'b> Vector<'b,SL,N,AutoSelect>: From<&'b AccVector<SL,N,AutoSelect>> {
-    #[inline(always)]
-    fn demotion(self) -> AccVector<SR,N,AutoSelect> {
-        Vector::<SL,N,AutoSelect>::from(&self).demotion()
-    }
-}
 impl<BE,SL,SR,const N: usize> Demote<AccVector<SR,N,BE>> for AccVector<SL,N,BE>
     where SL: 'static,
           SR: 'static,
-          BE: Backend + NativeBackend + SimdDemoteVector<SL,SR>,
+          BE: Backend + SimdDemoteVector<SL,SR>,
           for<'b> Vector<'b,SL,N,BE>: From<&'b AccVector<SL,N,BE>> {
     #[inline(always)]
     fn demotion(self) -> AccVector<SR,N,BE> {
         Vector::<SL,N,BE>::from(&self).demotion()
     }
 }
-impl<'a,SL,SR,const N: usize> From<Vector<'a,SL,N,AutoSelect>> for AccVector<SR,N,AutoSelect>
-    where SL: 'static,
-          SR: 'static,
-          Avx2: Backend + SimdConvertVector<SL,SR>,
-          for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,AutoSelect>> {
-    #[inline(always)]
-    fn from(s:Vector<'a,SL,N,AutoSelect>) -> AccVector<SR,N,AutoSelect> {
-        match s.backend.selected {
-            SelectedBackend::Avx2(ref backend) => unsafe {
-                backend.convert_vector((&s).into()).bind_auto().unwrap()
-            },
-        }
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> From<Vector<'a,SL,N,BE>> for AccVector<SR,N,BE>
     where SL: 'static,
           SR: 'static,
-          BE: Backend + NativeBackend + SimdConvertVector<SL,SR>,
+          BE: Backend + SimdConvertVector<SL,SR>,
           for<'b> VectorView<'b,SL,N>: From<&'b Vector<'b,SL,N,BE>> {
     #[inline(always)]
     fn from(s:Vector<'a,SL,N,BE>) -> AccVector<SR,N,BE> {
         unsafe { s.backend.convert_vector((&s).into()).bind::<BE>().unwrap() }
     }
 }
-impl<'a,SL,SR,const N: usize> From<AccVector<SL,N,AutoSelect>> for AccVector<SR,N,AutoSelect>
-    where SL: 'static,
-          SR: 'static,
-          Avx2: Backend + NativeBackend + SimdConvertVector<SL,SR>,
-          for<'b> Vector<'b,SL,N,AutoSelect>: From<&'b AccVector<SL,N,AutoSelect>>,
-          for<'b> AccVector<SR,N,AutoSelect>: From<&'b Vector<'b,SL,N,AutoSelect>> {
-    #[inline(always)]
-    fn from(s:AccVector<SL,N,AutoSelect>) -> AccVector<SR,N,AutoSelect> {
-        Vector::<SL,N,AutoSelect>::from(&s).into()
-    }
-}
 impl<'a,BE,SL,SR,const N: usize> From<AccVector<SL,N,BE>> for AccVector<SR,N,BE>
     where SL: 'static,
           SR: 'static,
-          BE: Backend + NativeBackend + SimdConvertVector<SL,SR>,
+          BE: Backend + SimdConvertVector<SL,SR>,
           for<'b> Vector<'b,SL,N,BE>: From<&'b AccVector<SL,N,BE>>,
           for<'b> AccVector<SR,N,BE>: From<&'b Vector<'b,SL,N,BE>> {
     #[inline(always)]

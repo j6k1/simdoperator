@@ -5,7 +5,7 @@ pub mod operator;
 use std::fmt::Debug;
 use std::marker::PhantomData;
 use std::ops::{Add, AddAssign, Mul};
-use crate::traits::{SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitXor, BitsShl, BitsShr, SimdShr, SimdPromote, SimdPromoteVector, Assume, SimdDemoteVector, SimdDemote, SimdConvertVector, SimdConvert, SupportedOperation, FoldRegs, SimdOuterProduct, SimdShiftWidth, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector, SimdScalarQueryAssignVector, SimdScalarQueryVectorInto, SimdScalarQueryMatrix, SimdScalarQueryAssignMatrix, SimdUnaryQueryVector, SimdBitOpQueryVector, SimdQueryAssignMatrix};
+use crate::traits::{SimdMask, SimdLoad, SimdStore, SimdReg, SimdLanes, SimdRows, SimdAdd, SimdSub, SimdStoreSeq, SimdSplat, SimdCols, BitsBitAnd, BitsBitOr, BitsBitXor, BitsBitNot, SimdBitXor, BitsShl, BitsShr, SimdShr, Assume, SupportedOperation, FoldRegs, SimdOuterProduct, SimdShiftWidth, SimdConvertMatrix, SimdLoadSeq, SimdScalarMulVectorInto, SimdHSum, SimdZero, SimdPartialDot, SimdDotKernel, IsScalar, SimdMatMulKernel, SimdQueryVector, SimdBinaryOperator, NativeBackend, Dim, DimOne, Loader, Mapper, BinaryOperator, ToSimdBinaryOperator, SimdResolvePartialBinaryOperator, SimdResolveBinaryOperator, SimdPartialLoadSeq, SimdPartialStoreSeq, SimdPartialLoad, SimdRegBuf, SimdPartialStore, SimdLoadAligned, SimdStoreAligned, Sign, SimdSign, SimdLinearCombinationKernel, SimdQueryAssignVector, RegsCount, SimdUnaryOperator, UnaryOperator, ToSimdUnaryOperator, SimdResolvePartialUnaryOperator, SimdResolveUnaryOperator, SimdScalarQueryVector, SimdScalarQueryAssignVector, SimdScalarQueryVectorInto, SimdScalarQueryMatrix, SimdScalarQueryAssignMatrix, SimdUnaryQueryVector, SimdBitOpQueryVector, SimdQueryAssignMatrix, SimdConvert};
 use crate::{ColumnMajorMatrix, MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 use crate::error::InstantiationError;
 use crate::traits::kernel::{SimdCombinationQueryVectorKernel, SimdUnaryCombinationQueryVectorKernel};
@@ -1051,8 +1051,7 @@ impl<T,BE,OP> SimdUnaryQueryVector<T,T,OP,Homogeneous> for BE
               SimdLoad<T> +
               SimdPartialLoad<T> +
               SimdStore<T> +
-              SimdPartialStore<T> +
-              SimdScalarQueryVectorInto<T,T,T,OP,Homogeneous>,
+              SimdPartialStore<T>,
           T: Default + Copy,
           OP: SimdUnaryOperator<BE,T,Input=<Self as SimdReg<T>>::Reg,Output=<Self as SimdReg<T>>::Reg,ScalarOutput = T>,
           (T,T): SupportedOperation<Kind=Homogeneous> {
@@ -1107,6 +1106,229 @@ impl<T,BE,OP> SimdUnaryQueryVector<T,T,OP,Homogeneous> for BE
                 let ro = operator.apply_lanes(rl);
 
                 self.partial_store(chunks_o_remainder,ro,N % <Self as SimdLanes<T>>::LANES);
+            }
+        }
+
+        rs
+    }
+}
+impl<SI,SO,BE,OP> SimdUnaryQueryVector<SI,SO,OP,Widen> for BE
+    where BE: Backend + NativeBackend +
+              SimdReg<SI> +
+              SimdReg<SO> +
+              SimdReg<SI> +
+              SimdLanes<SI> +
+              SimdLanes<SO> +
+              SimdCols<SI> +
+              SimdCols<SO> +
+              SimdLoad<SI> +
+              SimdPartialLoad<SI> +
+              SimdStoreSeq<SO,<OP as SimdUnaryOperator<BE,SI>>::Output> +
+              SimdPartialStoreSeq<SO,<OP as SimdUnaryOperator<BE,SI>>::Output>,
+          SO: Default + Copy,
+          OP: SimdUnaryOperator<BE,SI,Input=<Self as SimdReg<SI>>::Reg,ScalarOutput = SO>,
+          <OP as SimdUnaryOperator<BE,SI>>::Output: RegsCount,
+          (SI,SO): SupportedOperation<Kind=Widen> {
+    #[inline(always)]
+    unsafe fn unary_query_vector<const N: usize>(&self, l: VectorView<'_,SI,N>,operator: &OP) -> OwnedVector<SO,N> {
+        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
+
+        unsafe {
+            {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * <Self as SimdCols<SI>>::COLS);
+                let chunks_o = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT * <Self as SimdCols<SI>>::COLS);
+
+                for (co, cl) in chunks_o.zip(chunks_l) {
+                    for (co, cl) in co.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).zip(
+                        cl.chunks_exact(<Self as SimdLanes<SI>>::LANES)
+                    ) {
+                        let rl = self.load(cl.as_ptr());
+
+                        let rr = operator.apply_lanes(rl);
+
+                        self.store_seq(co.as_mut_ptr(), rr);
+                    }
+                }
+            }
+
+            if N % (<Self as SimdLanes<SI>>::LANES * <Self as SimdCols<SI>>::COLS) != 0 {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * <Self as SimdCols<SI>>::COLS).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT * <Self as SimdCols<SI>>::COLS).into_remainder();
+
+                for (co,cl) in chunks_o_remainder.chunks_exact_mut(
+                    <Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).zip(
+                    chunks_l_remainder.chunks_exact(<Self as SimdLanes<SI>>::LANES)
+                ) {
+                    let rl = self.load(cl.as_ptr());
+
+                    let rr = operator.apply_lanes(rl);
+
+                    self.store_seq(co.as_mut_ptr(), rr);
+                }
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).into_remainder();
+
+                let rl = self.partial_load(chunks_l_remainder, N % <Self as SimdLanes<SI>>::LANES);
+
+                let ro = operator.apply_lanes(rl);
+
+                self.partial_store_seq::<N>(chunks_o_remainder,ro);
+            }
+        }
+
+        rs
+    }
+}
+impl<SI,SO,BE,OP> SimdUnaryQueryVector<SI,SO,OP,Heterogeneous> for BE
+    where BE: Backend + NativeBackend +
+              SimdReg<SI> +
+              SimdReg<SO> +
+              SimdReg<SI> +
+              SimdLanes<SI> +
+              SimdLanes<SO> +
+              SimdCols<SI> +
+              SimdCols<SO> +
+              SimdLoadSeq<SI,<OP as SimdUnaryOperator<BE,SI>>::Input> +
+              SimdPartialLoadSeq<SI,<OP as SimdUnaryOperator<BE,SI>>::Input> +
+              SimdStoreSeq<SO,<OP as SimdUnaryOperator<BE,SI>>::Output> +
+              SimdPartialStoreSeq<SO,<OP as SimdUnaryOperator<BE,SI>>::Output>,
+      SO: Default + Copy,
+      OP: SimdUnaryOperator<BE,SI,ScalarOutput = SO>,
+      <OP as SimdUnaryOperator<BE,SI>>::Input: RegsCount,
+      <OP as SimdUnaryOperator<BE,SI>>::Output: RegsCount,
+      (SI,SO): SupportedOperation<Kind=Heterogeneous> {
+    #[inline(always)]
+    unsafe fn unary_query_vector<const N: usize>(&self, l: VectorView<'_,SI,N>,operator: &OP) -> OwnedVector<SO,N> {
+        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
+
+        unsafe {
+            {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS);
+                let chunks_o = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT * <Self as SimdCols<SI>>::COLS);
+
+                for (co, cl) in chunks_o.zip(chunks_l) {
+                    for (co, cl) in co.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).zip(
+                        cl.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT)
+                    ) {
+                        let rl = self.load_seq(cl.as_ptr());
+
+                        let rr = operator.apply_lanes(rl);
+
+                        self.store_seq(co.as_mut_ptr(), rr);
+                    }
+                }
+            }
+
+            if N % (<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS) != 0 {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT * <Self as SimdCols<SI>>::COLS).into_remainder();
+
+                for (co,cl) in chunks_o_remainder.chunks_exact_mut(
+                    <Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).zip(
+                    chunks_l_remainder.chunks_exact(<Self as SimdLanes<SI>>::LANES)
+                ) {
+                    let rl = self.load_seq(cl.as_ptr());
+
+                    let rr = operator.apply_lanes(rl);
+
+                    self.store_seq(co.as_mut_ptr(), rr);
+                }
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * OP::Output::REGS_COUNT).into_remainder();
+
+                let rl = self.partial_load_seq::<N>(chunks_l_remainder);
+
+                let ro = operator.apply_lanes(rl);
+
+                self.partial_store_seq::<N>(chunks_o_remainder,ro);
+            }
+        }
+
+        rs
+    }
+}
+impl<SI,SO,BE,OP> SimdUnaryQueryVector<SI,SO,OP,Narrow> for BE
+    where BE: Backend + NativeBackend +
+              SimdReg<SI> +
+              SimdReg<SO> +
+              SimdReg<SI> +
+              SimdLanes<SI> +
+              SimdLanes<SO> +
+              SimdCols<SI> +
+              SimdCols<SO> +
+              SimdLoadSeq<SI,<OP as SimdUnaryOperator<BE,SI>>::Input> +
+              SimdPartialLoadSeq<SI,<OP as SimdUnaryOperator<BE,SI>>::Input> +
+              SimdStore<SO> +
+              SimdPartialStore<SO>,
+          SO: Default + Copy,
+          OP: SimdUnaryOperator<BE,SI,Output=<BE as SimdReg<SO>>::Reg,ScalarOutput = SO>,
+          <OP as SimdUnaryOperator<BE,SI>>::Input: RegsCount,
+          (SI,SO): SupportedOperation<Kind=Narrow> {
+    #[inline(always)]
+    unsafe fn unary_query_vector<const N: usize>(&self, l: VectorView<'_,SI,N>,operator: &OP) -> OwnedVector<SO,N> {
+        let mut rs = OwnedVector::from(Box::new([SO::default(); N]));
+
+        unsafe {
+            {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS);
+                let chunks_o = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * <Self as SimdCols<SI>>::COLS);
+
+                for (co, cl) in chunks_o.zip(chunks_l) {
+                    for (co, cl) in co.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES).zip(
+                        cl.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT)
+                    ) {
+                        let rl = self.load_seq(cl.as_ptr());
+
+                        let rr = operator.apply_lanes(rl);
+
+                        self.store(co.as_mut_ptr(), rr);
+                    }
+                }
+            }
+
+            if N % (<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS) != 0 {
+                let ref_l = l.as_ref();
+                let ref_o = rs.as_mut();
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT * <Self as SimdCols<SI>>::COLS).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES * <Self as SimdCols<SI>>::COLS).into_remainder();
+
+                for (co,cl) in chunks_o_remainder.chunks_exact_mut(
+                    <Self as SimdLanes<SO>>::LANES).zip(
+                    chunks_l_remainder.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT)
+                ) {
+                    let rl = self.load_seq(cl.as_ptr());
+
+                    let rr = operator.apply_lanes(rl);
+
+                    self.store(co.as_mut_ptr(), rr);
+                }
+
+                let chunks_l_remainder = ref_l.chunks_exact(<Self as SimdLanes<SI>>::LANES * OP::Input::REGS_COUNT).remainder();
+                let chunks_o_remainder = ref_o.chunks_exact_mut(<Self as SimdLanes<SO>>::LANES).into_remainder();
+
+                let rl = self.partial_load_seq::<N>(chunks_l_remainder);
+
+                let ro = operator.apply_lanes(rl);
+
+                self.partial_store(chunks_o_remainder,ro, N % <Self as SimdLanes<SO>>::LANES);
             }
         }
 
@@ -1265,134 +1487,6 @@ impl<BE,OP,SI,SO> SimdUnaryCombinationQueryVectorKernel<OP,SI,SO> for BE
 
             rs
         }
-    }
-}
-impl<SS,SD,BE> SimdPromoteVector<SS,SD> for BE
-    where BE: Backend +
-              SimdReg<SS> +
-              SimdReg<SS> +
-              SimdLanes<SS> +
-              SimdPromote<SS,SD> +
-              SimdLoad<SS> +
-              SimdStoreSeq<SD,<Self as SimdPromote<SS,SD>>::Output> +
-              SimdStore<SD>,
-          SS: Copy,
-          SD: Default + Copy + From<SS>,
-          <Self as SimdPromote<SS,SD>>::Output: Copy,
-          <Self as SimdReg<SS>>::Reg: Copy {
-    #[inline(always)]
-    unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
-        let mut i = 0;
-
-        let mut rs = OwnedVector::from(Box::new([SD::default(); N]));
-
-        unsafe {
-            let pb = s.as_ref().as_ptr();
-            let po = rs.as_mut().as_mut_ptr();
-
-            while i + <Self as SimdLanes<SS>>::LANES <= N {
-                let sr = self.load(pb.add(i));
-
-                let o = self.promotion(sr);
-
-                self.store_seq(po.add(i),o);
-
-                i += <Self as SimdLanes<SS>>::LANES;
-            }
-
-            if N % <Self as SimdLanes<SS>>::LANES != 0 {
-                for j in i..N {
-                    rs[j] = s[j].into();
-                }
-            }
-        }
-
-        rs
-    }
-}
-impl<SS,SD,BE> SimdDemoteVector<SS,SD> for BE
-    where BE: Backend +
-              SimdReg<SS> +
-              SimdReg<SD> +
-              SimdLanes<SD> +
-              SimdDemote<SS,SD> +
-              SimdLoadSeq<SS,<Self as SimdDemote<SS,SD>>::Input> +
-              SimdStore<SD>,
-          SS: Assume<SD> + Copy,
-          SD: Default + Copy,
-          <Self as SimdDemote<SS,SD>>::Input: Copy,
-          <Self as SimdReg<SD>>::Reg: Copy {
-    #[inline(always)]
-    unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
-        let mut i = 0;
-
-        let mut rs = OwnedVector::from(Box::new([SD::default(); N]));
-
-        unsafe {
-            let pb = s.as_ref().as_ptr();
-            let po = rs.as_mut().as_mut_ptr();
-
-            while i + <Self as SimdLanes<SD>>::LANES <= N {
-                let sr = self.load_seq(pb.add(i));
-
-                let o = self.demotion(sr);
-
-                self.store(po.add(i),o);
-
-                i += <Self as SimdLanes<SD>>::LANES;
-            }
-
-            if N % <Self as SimdLanes<SD>>::LANES != 0 {
-                for j in i..N {
-                    rs[j] = s[j].assume();
-                }
-            }
-        }
-
-        rs
-    }
-}
-impl<SS,SD,BE> SimdConvertVector<SS,SD> for BE
-    where BE: Backend +
-              SimdReg<SS> +
-              SimdReg<SS> +
-              SimdLanes<SS> +
-              SimdConvert<SS,SD> +
-              SimdLoadSeq<SS,<Self as SimdConvert<SS,SD>>::Input> +
-              SimdStoreSeq<SD,<Self as SimdConvert<SS,SD>>::Output> +
-              SimdStore<SD>,
-          SS: Assume<SD> + Copy,
-          SD: Default + Copy,
-          <Self as SimdConvert<SS,SD>>::Output: Copy,
-          <Self as SimdReg<SS>>::Reg: Copy {
-    #[inline(always)]
-    unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
-        let mut i = 0;
-
-        let mut rs = OwnedVector::from(Box::new([SD::default(); N]));
-
-        unsafe {
-            let pb = s.as_ref().as_ptr();
-            let po = rs.as_mut().as_mut_ptr();
-
-            while i + <Self as SimdLanes<SS>>::LANES <= N {
-                let sr = self.load_seq(pb.add(i));
-
-                let o = self.convert(sr);
-
-                self.store_seq(po.add(i),o);
-
-                i += <Self as SimdLanes<SS>>::LANES;
-            }
-
-            if N % <Self as SimdLanes<SS>>::LANES != 0 {
-                for j in i..N {
-                    rs[j] = s[j].assume();
-                }
-            }
-        }
-
-        rs
     }
 }
 impl<BE,OP,T> SimdQueryAssignMatrix<T,T,OP,Homogeneous> for BE
@@ -2447,13 +2541,28 @@ impl SupportedOperation for (i16,i32) {
     type Kind = Widen;
 }
 impl SupportedOperation for (i32,i8) {
-    type Kind = Widen;
+    type Kind = Narrow;
 }
 impl SupportedOperation for (i32,i16) {
     type Kind = Narrow;
 }
 impl SupportedOperation for (i16,i8) {
     type Kind = Narrow;
+}
+impl SupportedOperation for (i16,f32) {
+    type Kind = Heterogeneous;
+}
+impl SupportedOperation for (i32,f32) {
+    type Kind = Heterogeneous;
+}
+impl SupportedOperation for (f32,i32) {
+    type Kind = Heterogeneous;
+}
+impl SupportedOperation for (i8,f32) {
+    type Kind = Heterogeneous;
+}
+impl SupportedOperation for (f32,i8) {
+    type Kind = Heterogeneous;
 }
 /// Number of elements in a vector
 pub enum Extent<const N: usize> {}

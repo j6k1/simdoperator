@@ -3,7 +3,7 @@
 use crate::backend::avx2::Avx2;
 use crate::backend::common::Backend;
 use crate::error::InstantiationError;
-use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, NativeBackend, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdMulAssignVector, SimdMulVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
+use crate::traits::{BinaryOperator, BitsBitAnd, BitsBitNot, BitsBitOr, BitsBitXor, IsScalar, NativeBackend, SimdAddAssignMatrix, SimdAddAssignVector, SimdAddVector, SimdBitAndVector, SimdBitNotVector, SimdBitOrVector, SimdBitXorVector, SimdCombinationQueryVector, SimdConvertVector, SimdDemoteVector, SimdMulAssignVector, SimdMulVector, SimdPromoteVector, SimdScalarMulAssignMatrix, SimdScalarMulAssignVector, SimdScalarMulVector, SimdShlVector, SimdShrVector, SimdSubAssignVector, SimdSubVector, SimdUnaryCombinationQueryVector, ToSimdBinaryOperator, ToSimdUnaryOperator, UnaryOperator};
 use crate::{MatrixMutView, MatrixView, OwnedVector, VectorMutView, VectorView};
 
 /// The selected backend.
@@ -231,6 +231,42 @@ impl<T> SimdShrVector<T> for AutoSelect
             match self.selected {
                 SelectedBackend::Avx2(ref backend) => {
                     backend.shr_vector(l,width)
+                }
+            }
+        }
+    }
+}
+impl<SS,SD> SimdPromoteVector<SS,SD> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdPromoteVector<SS,SD> {
+    unsafe fn promotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.promotion_vector(s)
+                }
+            }
+        }
+    }
+}
+impl<SS,SD> SimdDemoteVector<SS,SD> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdDemoteVector<SS,SD> {
+    unsafe fn demotion_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.demotion_vector(s)
+                }
+            }
+        }
+    }
+}
+impl<SS,SD> SimdConvertVector<SS,SD> for AutoSelect
+    where Avx2: Backend + NativeBackend + SimdConvertVector<SS,SD> {
+    unsafe fn convert_vector<'a, const N: usize>(&self, s: VectorView<'a, SS, N>) -> OwnedVector<SD, N> {
+        unsafe {
+            match self.selected {
+                SelectedBackend::Avx2(ref backend) => {
+                    backend.convert_vector(s)
                 }
             }
         }
